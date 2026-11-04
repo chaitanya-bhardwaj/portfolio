@@ -10,9 +10,51 @@ const mime = {
   '.bin': 'application/octet-stream', '.json': 'application/json'
 };
 
+let calendarRequest;
+let calendarExpires = 0;
+async function readCalendar() {
+  const upstream = await fetch('https://github.com/users/Chaitanya-970/contributions', {
+    headers: { 'Accept-Language': 'en-US' },
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!upstream.ok) throw new Error('GitHub returned ' + upstream.status);
+  const html = await upstream.text();
+  const counts = new Map();
+  for (const [, id, count] of html.matchAll(/<tool-tip\b[^>]*\bfor="(contribution-day-component-[\d-]+)"[^>]*>\s*(No|[\d,]+) contributions?\b/g)) {
+    counts.set(id, count === 'No' ? 0 : Number(count.replaceAll(',', '')));
+  }
+  const days = new Map();
+  for (const [cell] of html.matchAll(/<td\b[^>]*\bdata-date="\d{4}-\d{2}-\d{2}"[^>]*>/g)) {
+    const date = /\bdata-date="([^"]+)"/.exec(cell)?.[1];
+    const level = /\bdata-level="([0-4])"/.exec(cell)?.[1];
+    const id = /\bid="([^"]+)"/.exec(cell)?.[1];
+    if (level !== undefined) days.set(date, { date, level: Number(level), count: counts.get(id) ?? null });
+  }
+  if (days.size < 300) throw new Error('Incomplete GitHub calendar');
+  return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    if (pathname === '/api/github-contributions') {
+      try {
+        if (!calendarRequest || Date.now() >= calendarExpires) {
+          calendarExpires = Date.now() + 10 * 60 * 1000;
+          calendarRequest = readCalendar().catch(error => {
+            calendarRequest = undefined;
+            throw error;
+          });
+        }
+        const days = await calendarRequest;
+        response.writeHead(200, { 'Content-Type': mime['.json'], 'Cache-Control': 'no-store' });
+        response.end(JSON.stringify(days));
+      } catch {
+        response.writeHead(502);
+        response.end('GitHub calendar unavailable');
+      }
+      return;
+    }
     const route = pathname === '/' ? '/index.html' : pathname;
     const file = resolve(root, '.' + (extname(route) ? route : route.replace(/\/$/, '') + '.html'));
     if (!file.startsWith(root + sep)) throw new Error('Outside site');
