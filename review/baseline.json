@@ -1,0 +1,16 @@
+[
+  {
+    "width": 390,
+    "source": "live",
+    "overflow": 0,
+    "domElements": 233,
+    "navigationMs": 6906
+  },
+  {
+    "width": 1440,
+    "source": "live",
+    "overflow": 0,
+    "domElements": 231,
+    "navigationMs": 108
+  }
+]
