@@ -1,0 +1,56 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=0.72in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\definecolor{accent}{HTML}{284A64}
+\hypersetup{colorlinks=true,urlcolor=accent,pdftitle={Chaitanya Bhardwaj Resume},pdfauthor={Chaitanya Bhardwaj}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=1.25em,itemsep=2pt,topsep=2pt,parsep=0pt}
+\newcommand{\cvsection}[1]{\par\vspace{10pt}{\large\bfseries #1}\par\vspace{-2pt}\hrule\vspace{3pt}}
+\begin{document}
+{\LARGE\bfseries Chaitanya Bhardwaj}\par
+{\normalsize AI engineering internship candidate}\par
+\href{mailto:chaitanya.2502051805@muj.manipal.edu}{chaitanya.2502051805@muj.manipal.edu}
+\enspace\textbar\enspace +91 6203349189\par
+\href{https://github.com/Chaitanya-970}{GitHub}
+\enspace\textbar\enspace\href{https://www.linkedin.com/in/chaitanya-bhardwaj-1a1a81372/}{LinkedIn}
+\enspace\textbar\enspace\href{https://chaitanya-bhardwaj-portfolio.purposefulcashew1.chatgpt.site/}{Portfolio}
+
+\cvsection{Education}
+\textbf{Manipal University Jaipur}\hfill 2029\par
+B.Tech in Computer Science and Engineering\hfill CGPA: 8.74
+
+\cvsection{Technical Skills}
+\textbf{Languages:} Python, Rust, C++, C, JavaScript, TypeScript\par
+\textbf{AI engineering:} MCP, agent orchestration, tool calling, RAG, Ollama, ChromaDB\par
+\textbf{Backend and tools:} FastAPI, REST APIs, Node.js, Express, Git, pytest, Playwright\par
+\textbf{Foundations:} Basic machine learning and computer vision
+
+\cvsection{Activities}
+\textbf{IEEE Computer Society}\enspace\textbar\enspace Senior Coordinator, Technical Team
+
+\cvsection{Open Source Contributions}
+\begin{itemize}
+\item \textbf{LFortran (Fortran-lang, GSoC mentoring organization):} 9 merged PRs covering compiler bug fixes and regression tests.
+\item \textbf{OpenROAD:} 3 merged PRs across timing analysis and power intent handling.
+\item \textbf{Other merged work:} Fortran-lang fpm and stdlib, Libreswan, FreeCAD, FOSSASIA Eventyay, and Processing 4. \href{https://github.com/pulls?q=is:pr+is:merged+author:Chaitanya-970}{View merged PRs}
+\end{itemize}
+
+\cvsection{Selected Projects}
+\textbf{Cortex}\enspace\textbar\enspace Rust, MCP\hfill\href{https://github.com/x1-xh/cortex}{Upstream repository}
+\begin{itemize}
+\item Contributed 14 merged PRs to a terminal coding agent, including agent lifecycle management, task routing and discovery of external tools through MCP.
+\item Added agent skill discovery and scheduler tests covering downtime, cancellation and time zones.
+\end{itemize}
+\vspace{4pt}
+\textbf{Duet}\enspace\textbar\enspace Python, CLI tooling\hfill\href{https://github.com/Chaitanya-970/codex-antigravity-orchestrator}{Source}
+\begin{itemize}
+\item Built a local coordinator that assigns bounded investigations to Antigravity, passes the evidence to Codex for review, and saves progress so runs can resume.
+\item Validated the Linux prototype with supervised CLI handoffs, compiler smoke checks, and a datetime-fortran package build and test with both compilers.
+\end{itemize}
+\end{document}
