@@ -1,0 +1,60 @@
+const profile = 'https://github.com/Chaitanya-970';
+export const projects = [
+  {
+    id: 'duet', name: 'Duet', category: 'agents', kind: 'Agent tooling', stack: 'Python · CLI orchestration',
+    summary: 'Antigravity investigates. Codex reviews the evidence. Duet keeps the handoff on disk.',
+    visual: ['Investigate', 'Review', 'Checkpoint'],
+    links: [[profile + '/codex-antigravity-orchestrator', 'Source and validation notes']],
+    notes: [
+      ['Why I built it', 'When an investigation moves between coding agents, the second agent needs the evidence and the current state. I built a coordinator that bounds the investigation and defines who gets to decide the next step.'],
+      ['The decision', 'Antigravity investigates a bounded task. Codex reviews what came back. I used predefined checks and atomic JSON checkpoints so a restart can resume the same project state. New checks have to be described up front, and the handoff depends on the evidence that was recorded.'],
+      ['What I verified', 'The README records two supervised CLI handoffs on Linux, offline tests, Pixi compiler smoke checks, and a datetime-fortran build and test with both compilers. Native Windows is still unverified.']
+    ],
+    steps: [['Investigate', 'Give Antigravity a bounded task and collect the evidence it returns.'], ['Review', 'Codex reads that evidence and decides whether to continue. Duet can run predefined checks.'], ['Checkpoint', 'Save progress atomically so the same command can resume the investigation.']]
+  },
+  {
+    id: 'summitsphere', name: 'SummitSphere', category: 'web', kind: 'Full-stack web', stack: 'React · Express · MongoDB · Leaflet',
+    summary: 'Find a Himalayan trek by location, inspect the route and weather, then book it.',
+    image: ['summitsphere-demo.webp', 1280, 800, 'SummitSphere search with difficulty, duration, and location filters', 'Live demo search screen'],
+    links: [['https://summitsphere-gamma.vercel.app/', 'Open demo'], [profile + '/SummitSphere', 'Source']],
+    detail: 'Allow about 20 seconds for the demo backend to start.',
+    notes: [
+      ['What I built', 'I built the location search, booking flow and moderation tools. Leaflet displays the map in React. Express and MongoDB handle the application data.'],
+      ['How listings get published', 'Users can submit treks they know. An admin reviews submissions before they appear publicly. The queue gives moderators a chance to check a listing before readers see it.'],
+      ['What you can try', 'The public demo opens to the search interface shown here. Try the filters and the Near Me control.']
+    ],
+    steps: [['Find', 'Search by name or filter by location, difficulty and duration.'], ['Inspect', 'Look at the trek’s route and weather before starting a booking.'], ['Submit', 'Community listings enter the moderation queue before going public.']]
+  },
+  {
+    id: 'cortex', name: 'Cortex', category: 'agents', kind: 'Rust contribution', stack: 'Rust · MCP',
+    summary: 'I contributed to a terminal coding agent’s lifecycle, task routing, and tool discovery.',
+    image: ['cortex-tui.webp', 1024, 683, 'Cortex terminal welcome screen and command suggestions', 'Upstream terminal screenshot'],
+    links: [[profile + '/cortex', 'Project source']],
+    notes: [
+      ['What I contributed', 'I worked on agent lifecycle management, task routing between agents, and MCP tool discovery.'],
+      ['Where it fits', 'The Rust runtime owns the execution loop and tool registry. The terminal is the user interface for the coding agent. External MCP tools are adapted into the registry so calls go through the runtime’s existing validation and error handling.']
+    ],
+    steps: [['Register', 'The runtime tracks agent lifecycle and matches agents by capability.'], ['Route', 'Work is routed to a recipient’s bounded inbox. A full queue is a condition the sender must handle.'], ['Discover', 'The MCP client adapts external tools into the native tool registry.']]
+  },
+  {
+    id: 'oracle-bot', name: 'Oracle Bot', category: 'automation', kind: 'Browser automation', stack: 'Python · Playwright · Groq',
+    summary: 'A desktop utility that opens Oracle Academy courses and resumes from saved progress.',
+    visual: ['Open course', 'Read progress', 'Resume'],
+    links: [[profile + '/oracle-bot', 'Source'], [profile + '/oracle-bot/releases', 'Windows release']],
+    notes: [
+      ['What I built', 'I packaged Python, Playwright and Chromium together for Windows. Playwright handles course navigation and reads progress from Oracle. The project uses Groq to answer choice-based quizzes and exams.'],
+      ['How recovery works', 'The utility skips completed sections and can resume an interrupted assessment. If a Groq key hits its quota, it pauses for a replacement and verifies it before continuing.'],
+      ['What was checked', 'The Windows package passed offline window, browser, engine and worker checks. The complete Oracle workflow on Windows is still unverified.']
+    ],
+    steps: [['Open', 'Launch the browser and open the enrolled courses.'], ['Read', 'Read Oracle’s progress indicators and skip completed sections.'], ['Resume', 'Pick up unfinished work and pause if the API quota is exhausted.']]
+  }
+];
+export const openSource = [
+  ['LFortran', 'Compiler fixes and regression tests', 'https://github.com/lfortran/lfortran/pulls?q=is%3Apr+is%3Amerged+author%3AChaitanya-970'],
+  ['OpenROAD', 'Power intent, slew checks and timing fixes', 'https://github.com/The-OpenROAD-Project/OpenROAD/pulls?q=is%3Apr+is%3Amerged+author%3AChaitanya-970'],
+  ['Fortran-lang', 'Build and test fixes in fpm and stdlib', 'https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AChaitanya-970+org%3Afortran-lang'],
+  ['Libreswan', 'Redirect configuration logging', 'https://github.com/libreswan/libreswan/pull/3107'],
+  ['FreeCAD', 'Merged contribution', 'https://github.com/FreeCAD/FreeCAD/pull/33532'],
+  ['Eventyay', 'Merged contribution', 'https://github.com/fossasia/eventyay/pull/6414'],
+  ['Processing 4', 'Merged contribution', 'https://github.com/processing/processing4/pull/1572']
+];

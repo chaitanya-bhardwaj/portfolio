@@ -1,19 +1,19 @@
-# Chaitanya Bhardwaj — Portfolio
+# Chaitanya Bhardwaj Portfolio
 
-Static AI engineering portfolio and résumé sources.
+A software engineering portfolio with four case studies, a project filter, and a live Oracle Bot star count. The case studies and contribution snapshot are readable in the generated HTML. Each workflow also works as native expandable sections without JavaScript.
 
-- `site/` — homepage, four project pages, styles, contribution chart, and résumé download.
-- `resume/main.tex` — updated LaTeX résumé draft featuring Cortex and Duet.
-- `resume/current.docx` — Word résumé currently offered by the website. `site/resume-data.bin` contains the same bytes and is fetched by the browser download handler.
+## Run locally
 
-## Local preview
-
-From the repository root, run:
+From the repository root:
 
 ```powershell
-py -3 -m http.server 8766 --bind 127.0.0.1 --directory site
+node tools/build.mjs
+node tools/serve.mjs 8770
 ```
 
-Open http://localhost:8766/. The site needs no build step. To compile the résumé, open `resume/main.tex` in a LaTeX editor or run `latexmk -pdf main.tex` from `resume/`.
+Open [the local preview](http://127.0.0.1:8770/). Both extensionless project paths and the original .html URLs work on the preview server. The hosting payload is the generated `site/` directory. No application server or credentials are required to host it.
 
-Updating this repository does not deploy the website. The LaTeX draft is separate from the live résumé download.
+- Edit project copy in `tools/content.mjs` and shared page markup in `tools/build.mjs`.
+- `site/site.js` handles project filtering, workflow steps, the public GitHub star count, and the résumé download.
+- `resume/current.docx` supplies the browser download. The LaTeX draft is separate.
+- `review/` contains the three design concepts, captures, and verification notes.
