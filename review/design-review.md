@@ -13,3 +13,11 @@ I chose the exhibit because the screenshot earns its place on the first screen a
 References: [Ronit](https://roniii.vercel.app/) separates demo and source links, [Brittany Chiang](https://brittanychiang.com/) puts project context next to the project link, and [Josh Comeau](https://www.joshwcomeau.com/) pairs interaction with written explanation. The exhibit applies those decisions to Cortex's runtime rather than borrowing a page layout.
 
 Useful missing evidence includes a shareable capture of a Duet handoff, an end-to-end Oracle Bot run on Windows, and any verified SummitSphere usage or reliability figures. The Cortex screenshot comes from the [upstream repository](https://github.com/x1-xh/cortex/blob/main/assets/cortex-tui.png) and shows the terminal interface. The portfolio diagram explains selected merged changes.
+
+## Concepts
+
+| Direction | Desktop | Mobile |
+| --- | --- | --- |
+| Editorial engineering portfolio | [1440 px](previews/editorial-1440.png) | [390 px](previews/editorial-390.png) |
+| Interactive project exhibit | [1440 px](previews/exhibit-1440.png) | [390 px](previews/exhibit-390.png) |
+| Technical field notebook | [1440 px](previews/notebook-1440.png) | [390 px](previews/notebook-390.png) |
