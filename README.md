@@ -1,22 +1,19 @@
-# Chaitanya Bhardwaj Portfolio
+# Chaitanya Bhardwaj — Portfolio
 
-AI engineering portfolio with a Cortex runtime walkthrough and live public GitHub data. The case studies, contribution snapshot and résumé are included in the generated pages and assets.
+Static AI engineering portfolio and résumé sources.
 
-## Build and preview
+- `site/` — homepage, four project pages, styles, contribution chart, and résumé download.
+- `resume/main.tex` — updated LaTeX résumé draft featuring Cortex and Duet.
+- `resume/current.docx` — Word résumé currently offered by the website. `site/resume-data.bin` contains the same bytes and is fetched by the browser download handler.
 
-From the repository root:
+## Local preview
+
+From the repository root, run:
 
 ```powershell
-node tools/build.mjs
-node tools/serve.mjs
+py -3 -m http.server 8766 --bind 127.0.0.1 --directory site
 ```
 
-Open [the local preview](http://127.0.0.1:8766/). Pass a different port as the first argument to the preview server if needed. It serves both extensionless project URLs and the original .html URLs.
+Open http://localhost:8766/. The site needs no build step. To compile the résumé, open `resume/main.tex` in a LaTeX editor or run `latexmk -pdf main.tex` from `resume/`.
 
-- `tools/content.mjs` holds the project copy and source links.
-- `tools/build.mjs` generates the five HTML pages in `site/`. This directory is the hosting payload.
-- `site/site.js` adds the walkthrough controls and fetches public GitHub data. The browser requests the Oracle Bot star count on page load and merged PRs when asked. No credentials are required. The contribution chart is a dated snapshot.
-- `resume/current.docx` is the approved download. `site/resume-data.bin` contains the same bytes. The revised LaTeX draft is separate in `resume/main.tex`.
-- `review/` contains the design directions, previews and verification results.
-
-For browser checks, run `node review/verify.cjs` with Playwright installed and its Chromium browser available. Set `PLAYWRIGHT_MODULE` and `EDGE_PATH` to use a local Playwright installation and Edge instead.
+Updating this repository does not deploy the website. The LaTeX draft is separate from the live résumé download.
