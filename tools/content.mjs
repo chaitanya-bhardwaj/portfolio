@@ -4,7 +4,7 @@ export const projects = [
     id: 'duet', name: 'Duet', category: 'agents', kind: 'Agent tooling', stack: 'Python · CLI orchestration',
     summary: 'Antigravity investigates. Codex reviews the evidence. Duet keeps the handoff on disk.',
     visual: ['Investigate', 'Review', 'Checkpoint'],
-    links: [[profile + '/codex-antigravity-orchestrator', 'Source and validation notes']],
+    links: [],
     notes: [
       ['Why I built it', 'When an investigation moves between coding agents, the second agent needs the evidence and the current state. I built a coordinator that bounds the investigation and defines who gets to decide the next step.'],
       ['The decision', 'Antigravity investigates a bounded task. Codex reviews what came back. I used predefined checks and atomic JSON checkpoints so a restart can resume the same project state. New checks have to be described up front, and the handoff depends on the evidence that was recorded.'],

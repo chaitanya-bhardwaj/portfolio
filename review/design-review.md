@@ -15,3 +15,13 @@ Reference decisions: [Brittany Chiang](https://brittanychiang.com/) keeps role a
 The exhibit won because all four projects can sit on equal footing, and visitors can choose by what they see. Duet goes first in reading order. Cues are driven by explicit controls instead of scrolling, so the interaction stays available on keyboards and touch screens without Scroll Craft or video. No image generation was needed for the evidence.
 
 Missing evidence: a shareable Duet handoff capture or redacted run log, an end-to-end Oracle Bot Windows run, and SummitSphere booking verification or usage figures.
+
+## Review files
+
+| Concept | Desktop | Mobile | Prototype |
+| --- | --- | --- | --- |
+| Editorial | [1440 px](previews/editorial-1440.png) | [390 px](previews/editorial-390.png) | [HTML](concepts/editorial.html) |
+| Exhibit | [1440 px](previews/exhibit-1440.png) | [390 px](previews/exhibit-390.png) | [HTML](concepts/exhibit.html) |
+| Notebook | [1440 px](previews/notebook-1440.png) | [390 px](previews/notebook-390.png) | [HTML](concepts/notebook.html) |
+
+Case study evidence: [Private Duet README](https://github.com/Chaitanya-970/codex-antigravity-orchestrator), [SummitSphere source](https://github.com/Chaitanya-970/SummitSphere), [Cortex source](https://github.com/Chaitanya-970/cortex), and [Oracle Bot release notes](https://github.com/Chaitanya-970/oracle-bot). The Cortex screenshot is an upstream project asset. The SummitSphere screenshot is from the public demo. Workflow diagrams are portfolio illustrations of the documented steps.

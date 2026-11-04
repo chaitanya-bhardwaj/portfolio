@@ -1,0 +1,38 @@
+[
+  {
+    "label": "SummitSphere demo",
+    "status": 200
+  },
+  {
+    "label": "SummitSphere source",
+    "status": 200
+  },
+  {
+    "label": "Duet source",
+    "status": 404
+  },
+  {
+    "label": "Cortex source",
+    "status": 200
+  },
+  {
+    "label": "Oracle Bot releases",
+    "status": 200
+  },
+  {
+    "label": "LinkedIn",
+    "status": 999
+  },
+  {
+    "label": "LeetCode",
+    "status": 403
+  },
+  {
+    "label": "Codeforces",
+    "status": 403
+  },
+  {
+    "label": "Live star count",
+    "value": "39 GitHub stars"
+  }
+]
