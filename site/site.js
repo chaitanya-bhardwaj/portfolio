@@ -57,7 +57,7 @@ if (gallery) {
       }
     }
 
-    card.addEventListener('pointerenter', event => {
+    card.querySelector(':scope > .specimen').addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse' && !active?.interactive) openPreview(false);
     });
     card.addEventListener('pointerleave', () => {
@@ -176,4 +176,12 @@ for (const link of buttons) {
       link.removeAttribute('aria-busy');
     }
   });
+}
+
+const themeButton = document.querySelector('.theme-toggle');
+if(themeButton){
+ const apply = dark => {document.documentElement.dataset.theme=dark?'dark':'light';themeButton.setAttribute('aria-pressed',String(dark));themeButton.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');};
+ try{apply(localStorage.getItem('portfolio-theme')==='dark');}catch{}
+ themeButton.hidden=false;
+ themeButton.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';apply(dark);try{localStorage.setItem('portfolio-theme',dark?'dark':'light');}catch{}});
 }
