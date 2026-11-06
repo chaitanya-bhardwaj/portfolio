@@ -3,7 +3,7 @@ export const projects = [
   {
     id: 'duet', name: 'Duet', category: 'agents', kind: 'Agent tooling', stack: 'Python · CLI orchestration',
     summary: 'Antigravity investigates. Codex reviews the evidence. Duet keeps the handoff on disk.',
-    visual: ['Investigate', 'Review', 'Checkpoint'],
+    visual: ['Antigravity · investigate', 'Codex · review evidence', 'JSON · save checkpoint'],
     links: [],
     notes: [
       ['Why I built it', 'When an investigation moves between coding agents, the second agent needs the evidence and the current state. I built a coordinator that bounds the investigation and defines who gets to decide the next step.'],
@@ -39,7 +39,7 @@ export const projects = [
   {
     id: 'oracle-bot', name: 'Oracle Bot', category: 'automation', kind: 'Browser automation', stack: 'Python · Playwright · Groq',
     summary: 'A desktop utility that opens Oracle Academy courses and resumes from saved progress.',
-    visual: ['Open course', 'Read progress', 'Resume'],
+    image: ['oracle-desktop.png', 1052, 815, 'Oracle Bot desktop window with start, continue, API key and progress controls', 'Actual Windows desktop interface'],
     links: [[profile + '/oracle-bot', 'Source'], [profile + '/oracle-bot/releases', 'Windows release']],
     notes: [
       ['What I built', 'I packaged Python, Playwright and Chromium together for Windows. Playwright handles course navigation and reads progress from Oracle. The project uses Groq to answer choice-based quizzes and exams.'],

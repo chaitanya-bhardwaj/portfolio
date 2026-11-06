@@ -6,14 +6,15 @@ const root = resolve(process.argv[3] || 'site');
 const port = Number(process.argv[2] || 8766);
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
+  '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
   '.bin': 'application/octet-stream', '.json': 'application/json'
 };
 
-let calendarRequest;
-let calendarExpires = 0;
-async function readCalendar() {
-  const upstream = await fetch('https://github.com/users/Chaitanya-970/contributions', {
+const calendarCache = new Map();
+let profileCache;
+async function readCalendar(year = '') {
+  const query = year ? `?from=${year}-01-01&to=${year}-12-31` : '';
+  const upstream = await fetch('https://github.com/users/Chaitanya-970/contributions' + query, {
     headers: { 'Accept-Language': 'en-US' },
     signal: AbortSignal.timeout(8000)
   });
@@ -36,23 +37,36 @@ async function readCalendar() {
 
 createServer(async (request, response) => {
   try {
-    const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
+    const requestUrl = new URL(request.url, 'http://localhost');
+    const pathname = decodeURIComponent(requestUrl.pathname);
     if (pathname === '/api/github-contributions') {
       try {
-        if (!calendarRequest || Date.now() >= calendarExpires) {
-          calendarExpires = Date.now() + 10 * 60 * 1000;
-          calendarRequest = readCalendar().catch(error => {
-            calendarRequest = undefined;
-            throw error;
-          });
+        const year = requestUrl.searchParams.get('year') || '';
+        if (year && (!/^20\d{2}$/.test(year) || Number(year) < 2020 || Number(year) > new Date().getFullYear())) {
+          response.writeHead(400); response.end('Invalid year'); return;
         }
-        const days = await calendarRequest;
+        let cached = calendarCache.get(year);
+        if (!cached || Date.now() > cached.expires) {
+          cached = {expires:Date.now()+600000,promise:readCalendar(year).catch(error=>{calendarCache.delete(year);throw error;})};
+          calendarCache.set(year,cached);
+        }
+        const days = await cached.promise;
         response.writeHead(200, { 'Content-Type': mime['.json'], 'Cache-Control': 'no-store' });
         response.end(JSON.stringify(days));
       } catch {
         response.writeHead(502);
         response.end('GitHub calendar unavailable');
       }
+      return;
+    }
+    if (pathname === '/api/github-profile') {
+      try {
+        if (!profileCache || Date.now() > profileCache.expires) {
+          profileCache = {expires:Date.now()+600000,promise:fetch('https://api.github.com/users/Chaitanya-970', {signal:AbortSignal.timeout(8000),headers:{'Accept':'application/vnd.github+json','User-Agent':'Chaitanya-portfolio'}}).then(async result=>{if(!result.ok)throw new Error('Unavailable');const data=await result.json();return {repos:data.public_repos,followers:data.followers};}).catch(error=>{profileCache=undefined;throw error;})};
+        }
+        const data = await profileCache.promise;
+        response.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});response.end(JSON.stringify(data));
+      } catch {response.writeHead(502);response.end('GitHub profile unavailable');}
       return;
     }
     const route = pathname === '/' ? '/index.html' : pathname;

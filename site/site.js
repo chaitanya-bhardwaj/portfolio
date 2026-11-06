@@ -86,43 +86,45 @@ if (gallery) {
 
 const calendar = document.querySelector('[data-calendar]');
 if (calendar) {
-  const status = calendar.querySelector('[data-calendar-status]');
-  const plot = calendar.querySelector('.calendar-plot');
-  const dateLabel = new Intl.DateTimeFormat(undefined, {dateStyle: 'medium', timeZone: 'UTC'});
-  status.textContent = 'Loading from GitHub…';
-  fetch('/api/github-contributions', {signal: AbortSignal.timeout(10000)})
-    .then(response => {
-      if (!response.ok) throw new Error('Calendar unavailable');
-      return response.json();
-    })
-    .then(days => {
-      if (!Array.isArray(days) || days.length < 300) throw new Error('Incomplete calendar');
-      const first = new Date(days[0].date);
-      const last = new Date(days.at(-1).date);
-      const start = first.getTime() - first.getUTCDay() * 86400000;
-      const grid = document.createElement('div');
-      grid.className = 'calendar-days';
-      grid.style.setProperty('--weeks', Math.floor((last.getTime() - start) / 604800000) + 1);
-      grid.setAttribute('aria-hidden', 'true');
-      for (const day of days) {
-        const date = new Date(day.date);
-        const cell = document.createElement('span');
-        cell.dataset.level = day.level;
-        cell.style.gridColumn = Math.floor((date.getTime() - start) / 604800000) + 1;
-        cell.style.gridRow = date.getUTCDay() + 1;
-        cell.title = dateLabel.format(date) + (day.count === null ? '' :
-          ' · ' + day.count + (day.count === 1 ? ' contribution' : ' contributions'));
-        grid.append(cell);
-      }
-      const total = days.every(day => day.count !== null)
-        ? days.reduce((sum, day) => sum + day.count, 0).toLocaleString() + ' contributions · ' : '';
-      status.textContent = total + dateLabel.format(first) + ' – ' + dateLabel.format(last);
-      plot.replaceChildren(grid);
-      plot.hidden = false;
-    })
-    .catch(() => {
-      status.textContent = 'The live calendar is unavailable here. Open GitHub to see your current activity.';
-    });
+ const status=calendar.querySelector('[data-calendar-status]');
+ const plot=calendar.querySelector('.calendar-plot');
+ const select=calendar.querySelector('select');
+ const stat=(key,value)=>{document.querySelector(`[data-stat="${key}"]`).textContent=value;};
+ let generation=0;
+ async function loadCalendar(){
+  const current=++generation;
+  plot.hidden=true; status.textContent='Loading from GitHub…';
+  stat('contributions','—');stat('days','—');
+  try{
+   const response=await fetch('/api/github-contributions'+(select.value?'?year='+select.value:''),{signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw new Error('Unavailable');
+   let days=await response.json();
+   if(current!==generation)return;
+   if(!Array.isArray(days)||days.length<300)throw new Error('Incomplete');
+   const today=new Date().toISOString().slice(0,10);
+   days=days.filter(day=>day.date<=today);
+   if(select.value)days=days.filter(day=>day.date.startsWith(select.value));
+   const first=new Date(days[0].date);const last=new Date(days.at(-1).date);
+   const start=first.getTime()-first.getUTCDay()*86400000;
+   const weeks=Math.floor((last-start)/604800000)+1;
+   const grid=document.createElement('div');grid.className='calendar-days';grid.style.setProperty('--weeks',weeks);grid.setAttribute('aria-hidden','true');
+   const months=document.createElement('div');months.className='calendar-months';months.style.setProperty('--weeks',weeks);months.setAttribute('aria-hidden','true');
+   let previousMonth=-1;let previousColumn=-3;
+   for(const day of days){
+    const date=new Date(day.date);const column=Math.floor((date-start)/604800000)+1;
+    const cell=document.createElement('span');cell.dataset.level=day.level;cell.style.gridColumn=column;cell.style.gridRow=date.getUTCDay()+1;cell.title=day.date+' · '+(day.count??'Unknown')+' contributions';grid.append(cell);
+    if(date.getMonth()!==previousMonth){if(column-previousColumn>2){const month=document.createElement('span');month.textContent=date.toLocaleDateString('en',{month:'short',timeZone:'UTC'});month.style.gridColumn=column;months.append(month);previousColumn=column;}previousMonth=date.getMonth();}
+   }
+   const known=days.every(day=>Number.isInteger(day.count));
+   const total=known?days.reduce((sum,day)=>sum+day.count,0):null;
+   status.textContent=(total===null?'GitHub activity':total.toLocaleString()+' contributions')+(select.value?' in '+select.value:' in the last 12 months');
+   stat('contributions',total===null?'—':total.toLocaleString());stat('days',known?days.filter(day=>day.count>0).length:'—');
+   const legend=document.createElement('div');legend.className='calendar-legend';legend.innerHTML='Less <i></i><i></i><i></i><i></i><i></i> More';
+   plot.replaceChildren(months,grid,legend);plot.hidden=false;
+  }catch{if(current===generation)status.textContent='GitHub is temporarily unavailable. Use View on GitHub for current activity.';}
+ }
+ select.addEventListener('change',loadCalendar);loadCalendar();
+ fetch('/api/github-profile',{signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(data=>{for(const key of ['repos','followers']){if(!Number.isInteger(data[key]))throw new Error();stat(key,data[key]);}}).catch(()=>{document.querySelector('.stats-status').textContent='Profile counts are temporarily unavailable.';});
 }
 
 const steps = document.querySelectorAll('.steps details');
@@ -185,3 +187,18 @@ if(themeButton){
  themeButton.hidden=false;
  themeButton.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';apply(dark);try{localStorage.setItem('portfolio-theme',dark?'dark':'light');}catch{}});
 }
+
+const contactForm=document.querySelector('.contact-form');
+if(contactForm){contactForm.addEventListener('submit',event=>{
+ event.preventDefault();if(!contactForm.reportValidity())return;
+ const data=new FormData(contactForm);
+ const subject='Portfolio enquiry from '+data.get('name');
+ const body='Name: '+data.get('name')+'\nEmail: '+data.get('email')+'\n\n'+data.get('message');
+ const url='mailto:chaitanya.2502051805@muj.manipal.edu?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+ const status=contactForm.querySelector('.form-status');status.replaceChildren();
+ const link=document.createElement('a');link.href=url;link.textContent='Open prepared email';status.append('Your draft is ready. ',link);
+ location.href=url;
+});}
+const navLinks=[...document.querySelectorAll('.mast nav a')];
+function updateNav(){const hash=location.hash||'#top';for(const link of navLinks){if(new URL(link.href).hash===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}}
+addEventListener('hashchange',updateNav);updateNav();
