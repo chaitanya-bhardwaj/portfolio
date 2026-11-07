@@ -19,15 +19,22 @@ const gallery = document.querySelector('.grid');
 if (gallery) {
   let active;
   let closeTimer;
+  let hoverTimer;
+  const closing = new WeakMap();
 
   function closePreview(restoreFocus = false) {
     clearTimeout(closeTimer);
+    clearTimeout(hoverTimer);
     if (!active) return;
     const {card, toggle, preview} = active;
     active = undefined;
     if (restoreFocus) toggle.focus({preventScroll: true});
     toggle.setAttribute('aria-expanded', 'false');
-    preview.hidden = true;
+    preview.classList.add('is-closing');
+    preview.inert = true;
+    const finish = () => { preview.hidden=true; preview.classList.remove('is-closing'); preview.inert=false; closing.delete(preview); };
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+    else closing.set(preview,setTimeout(finish,180));
     card.classList.remove('is-previewing');
     gallery.classList.remove('has-preview');
   }
@@ -43,7 +50,8 @@ if (gallery) {
       if (active?.card !== card) {
         closePreview();
         active = {card, toggle, preview, interactive};
-        const rise = Math.max(0, Math.min(55, card.getBoundingClientRect().top - 12));
+        clearTimeout(closing.get(preview)); closing.delete(preview); preview.classList.remove('is-closing'); preview.inert=false;
+        const rise = 0;
         preview.style.setProperty('--rise', rise + 'px');
         preview.hidden = false;
         toggle.setAttribute('aria-expanded', 'true');
@@ -58,13 +66,14 @@ if (gallery) {
     }
 
     card.querySelector(':scope > .specimen').addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse' && !active?.interactive) openPreview(false);
+      if (event.pointerType === 'mouse' && !active?.interactive) {clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>openPreview(false),120);}
     });
     card.addEventListener('pointerleave', () => {
+      clearTimeout(hoverTimer);
       if (active?.card !== card || active.interactive) return;
       closeTimer = setTimeout(() => {
         if (!preview.contains(document.activeElement)) closePreview();
-      }, 110);
+      }, 200);
     });
     card.addEventListener('focusout', event => {
       if (active?.card === card && event.relatedTarget && !card.contains(event.relatedTarget)) closePreview();
@@ -120,11 +129,13 @@ if (calendar) {
    status.textContent=(total===null?'GitHub activity':total.toLocaleString()+' contributions')+(select.value?' in '+select.value:' in the last 12 months');
    stat('contributions',total===null?'—':total.toLocaleString());stat('days',known?days.filter(day=>day.count>0).length:'—');
    const legend=document.createElement('div');legend.className='calendar-legend';legend.innerHTML='Less <i></i><i></i><i></i><i></i><i></i> More';
-   plot.replaceChildren(months,grid,legend);plot.hidden=false;
+   const foot=document.createElement('div');foot.className='calendar-caption';
+   const summary=document.createElement('span');summary.textContent=status.textContent;foot.append(summary,legend);
+   plot.replaceChildren(months,grid,foot);plot.hidden=false;
   }catch{if(current===generation)status.textContent='GitHub is temporarily unavailable. Use View on GitHub for current activity.';}
  }
  select.addEventListener('change',loadCalendar);loadCalendar();
- fetch('/api/github-profile',{signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(data=>{for(const key of ['repos','followers']){if(!Number.isInteger(data[key]))throw new Error();stat(key,data[key]);}}).catch(()=>{document.querySelector('.stats-status').textContent='Profile counts are temporarily unavailable.';});
+ fetch('/api/github-profile',{signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(data=>{for(const key of ['repos']){if(!Number.isInteger(data[key]))throw new Error();stat(key,data[key]);}}).catch(()=>{document.querySelector('.stats-status').textContent='Profile counts are temporarily unavailable.';});
 }
 
 const steps = document.querySelectorAll('.steps details');
@@ -202,3 +213,25 @@ if(contactForm){contactForm.addEventListener('submit',event=>{
 const navLinks=[...document.querySelectorAll('.mast nav a')];
 function updateNav(){const hash=location.hash||'#top';for(const link of navLinks){if(new URL(link.href).hash===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}}
 addEventListener('hashchange',updateNav);updateNav();
+
+const ossList=document.querySelector('[data-oss-list]');
+if(ossList){
+ const ossStatus=document.querySelector('.oss-status');
+ const loadOss=async()=>{
+  try{
+   const response=await fetch('/api/github-oss',{signal:AbortSignal.timeout(60000)});
+   if(!response.ok)throw new Error();const data=await response.json();
+   if(!Number.isInteger(data.merged)||!Array.isArray(data.repos))throw new Error();
+   document.querySelector('[data-stat="merged"]').textContent=data.merged;
+   const rows=data.repos.map(repo=>{
+    const li=document.createElement('li');const link=document.createElement('a');
+    link.href=repo.url;link.textContent=repo.fullName+' ↗';
+    const detail=document.createElement('span');detail.textContent=repo.merged+' merged '+(repo.merged===1?'PR':'PRs')+' · '+repo.stars.toLocaleString()+' stars';
+    li.append(link,detail);return li;
+   });
+   ossList.replaceChildren(...rows);
+   ossStatus.textContent=(rows.length?rows.length+' upstream repositories':'No qualifying merged PRs found')+' · Checked '+new Date(data.updatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · Refreshes every 10 minutes';
+  }catch{ossStatus.textContent='Live verification is unavailable. Showing previously verified contribution links; the merged-PR total is not estimated.';document.querySelector('[data-stat="merged"]').textContent='—';}
+ };
+ loadOss();setInterval(()=>{if(!document.hidden)loadOss();},600000);
+}

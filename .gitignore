@@ -8,3 +8,6 @@
 .env.*
 .DS_Store
 Thumbs.db
+
+review/tooling/node_modules/
+.impeccable/
