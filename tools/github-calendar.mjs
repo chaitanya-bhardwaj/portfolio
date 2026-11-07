@@ -1,6 +1,6 @@
 export async function readCalendar(year = '') {
   const query = year ? `?from=${year}-01-01&to=${year}-12-31` : '';
-  const upstream = await fetch('https://github.com/users/Chaitanya-970/contributions' + query, {
+  const upstream = await fetch('https://github.com/users/chaitanya-bhardwaj/contributions' + query, {
     headers: { 'Accept-Language': 'en-US' },
     signal: AbortSignal.timeout(8000)
   });

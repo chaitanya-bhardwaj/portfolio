@@ -177,7 +177,7 @@ for (const [index, step] of steps.entries()) {
 
 const starCounts = document.querySelectorAll('[data-stars]');
 if (starCounts.length) {
-  fetch('https://api.github.com/repos/Chaitanya-970/oracle-bot', {signal: AbortSignal.timeout(6000)})
+  fetch('https://api.github.com/repos/chaitanya-bhardwaj/oracle-bot', {signal: AbortSignal.timeout(6000)})
     .then(response => {
       if (!response.ok) throw new Error('GitHub unavailable');
       return response.json();

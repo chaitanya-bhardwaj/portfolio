@@ -2,10 +2,10 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const fs=require('node:fs');
 const targets=[
  ['SummitSphere demo','https://summitsphere-gamma.vercel.app/'],
- ['SummitSphere source','https://github.com/Chaitanya-970/SummitSphere'],
- ['Duet source','https://github.com/Chaitanya-970/codex-antigravity-orchestrator'],
- ['Cortex source','https://github.com/Chaitanya-970/cortex'],
- ['Oracle Bot releases','https://github.com/Chaitanya-970/oracle-bot/releases'],
+ ['SummitSphere source','https://github.com/chaitanya-bhardwaj/SummitSphere'],
+ ['Duet source','https://github.com/chaitanya-bhardwaj/codex-antigravity-orchestrator'],
+ ['Cortex source','https://github.com/chaitanya-bhardwaj/cortex'],
+ ['Oracle Bot releases','https://github.com/chaitanya-bhardwaj/oracle-bot/releases'],
  ['LinkedIn','https://www.linkedin.com/in/chaitanya-bhardwaj-1a1a81372/'],
  ['LeetCode','https://leetcode.com/u/CZoV7jWXRY/'],
  ['Codeforces','https://codeforces.com/profile/Chaitanya97']

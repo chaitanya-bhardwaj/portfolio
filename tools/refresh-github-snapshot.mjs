@@ -14,7 +14,7 @@ async function request(path) {
   return JSON.parse(stdout);
 }
 
-const [user, oss] = await Promise.all([request('users/Chaitanya-970'), collectMerged(request)]);
+const [user, oss] = await Promise.all([request('users/chaitanya-bhardwaj'), collectMerged(request)]);
 if (!Number.isInteger(user.public_repos)) throw new Error('Invalid public repository count');
 
 const profile = {repos: user.public_repos, updatedAt: oss.updatedAt};

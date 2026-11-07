@@ -54,7 +54,7 @@ createServer(async (request, response) => {
     if (pathname === '/api/github-profile') {
       try {
         if (!profileCache || Date.now() > profileCache.expires) {
-          profileCache = {expires:Date.now()+600000,promise:fetch('https://api.github.com/users/Chaitanya-970', {signal:AbortSignal.timeout(8000),headers:{'Accept':'application/vnd.github+json','User-Agent':'Chaitanya-portfolio'}}).then(async result=>{if(!result.ok)throw new Error('Unavailable');const data=await result.json();return {repos:data.public_repos};}).catch(error=>{profileCache=undefined;throw error;})};
+          profileCache = {expires:Date.now()+600000,promise:fetch('https://api.github.com/users/chaitanya-bhardwaj', {signal:AbortSignal.timeout(8000),headers:{'Accept':'application/vnd.github+json','User-Agent':'Chaitanya-portfolio'}}).then(async result=>{if(!result.ok)throw new Error('Unavailable');const data=await result.json();return {repos:data.public_repos};}).catch(error=>{profileCache=undefined;throw error;})};
         }
         const data = await profileCache.promise;
         response.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});response.end(JSON.stringify(data));

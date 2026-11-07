@@ -1,4 +1,4 @@
-const user = 'Chaitanya-970';
+const user = 'chaitanya-bhardwaj';
 
 export function qualifies(repo){
  return repo.owner?.type==='Organization' && repo.owner?.login?.toLowerCase()!==user.toLowerCase() && repo.fork===false && repo.private===false && repo.stargazers_count>100 && repo.name?.toLowerCase()!=='cortex';

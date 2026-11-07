@@ -1,4 +1,4 @@
-const profile = 'https://github.com/Chaitanya-970';
+const profile = 'https://github.com/chaitanya-bhardwaj';
 export const projects = [
   {
     id: 'duet', name: 'Duet', category: 'agents', kind: 'Agent tooling', stack: 'Python · CLI orchestration',
@@ -50,9 +50,9 @@ export const projects = [
   }
 ];
 export const openSource = [
-  ['LFortran', 'Compiler fixes and regression tests', 'https://github.com/lfortran/lfortran/pulls?q=is%3Apr+is%3Amerged+author%3AChaitanya-970'],
-  ['OpenROAD', 'Power intent, slew checks and timing fixes', 'https://github.com/The-OpenROAD-Project/OpenROAD/pulls?q=is%3Apr+is%3Amerged+author%3AChaitanya-970'],
-  ['Fortran-lang', 'Build and test fixes in fpm and stdlib', 'https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AChaitanya-970+org%3Afortran-lang'],
+  ['LFortran', 'Compiler fixes and regression tests', 'https://github.com/lfortran/lfortran/pulls?q=is%3Apr+is%3Amerged+author%3Achaitanya-bhardwaj'],
+  ['OpenROAD', 'Power intent, slew checks and timing fixes', 'https://github.com/The-OpenROAD-Project/OpenROAD/pulls?q=is%3Apr+is%3Amerged+author%3Achaitanya-bhardwaj'],
+  ['Fortran-lang', 'Build and test fixes in fpm and stdlib', 'https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3Achaitanya-bhardwaj+org%3Afortran-lang'],
   ['Libreswan', 'Redirect configuration logging', 'https://github.com/libreswan/libreswan/pull/3107'],
   ['FreeCAD', 'Merged contribution', 'https://github.com/FreeCAD/FreeCAD/pull/33532'],
   ['Eventyay', 'Merged contribution', 'https://github.com/fossasia/eventyay/pull/6414'],

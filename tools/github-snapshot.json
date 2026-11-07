@@ -1,7 +1,7 @@
 {
   "profile": {
-    "repos": 30,
-    "updatedAt": "2026-11-07T19:42:01.794Z"
+    "repos": 31,
+    "updatedAt": "2026-11-07T20:44:04.633Z"
   },
   "oss": {
     "merged": 20,
@@ -12,15 +12,15 @@
         "organization": "lfortran",
         "stars": 1259,
         "merged": 9,
-        "url": "https://github.com/lfortran/lfortran/pulls?q=is%3Apr%20is%3Amerged%20author%3AChaitanya-970"
+        "url": "https://github.com/lfortran/lfortran/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       },
       {
         "name": "OpenROAD",
         "fullName": "The-OpenROAD-Project/OpenROAD",
         "organization": "The-OpenROAD-Project",
-        "stars": 3263,
+        "stars": 3264,
         "merged": 3,
-        "url": "https://github.com/The-OpenROAD-Project/OpenROAD/pulls?q=is%3Apr%20is%3Amerged%20author%3AChaitanya-970"
+        "url": "https://github.com/The-OpenROAD-Project/OpenROAD/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       },
       {
         "name": "fpm",
@@ -28,7 +28,7 @@
         "organization": "fortran-lang",
         "stars": 1079,
         "merged": 2,
-        "url": "https://github.com/fortran-lang/fpm/pulls?q=is%3Apr%20is%3Amerged%20author%3AChaitanya-970"
+        "url": "https://github.com/fortran-lang/fpm/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       },
       {
         "name": "stdlib",
@@ -36,7 +36,7 @@
         "organization": "fortran-lang",
         "stars": 1365,
         "merged": 2,
-        "url": "https://github.com/fortran-lang/stdlib/pulls?q=is%3Apr%20is%3Amerged%20author%3AChaitanya-970"
+        "url": "https://github.com/fortran-lang/stdlib/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       },
       {
         "name": "eventyay",
@@ -44,7 +44,7 @@
         "organization": "fossasia",
         "stars": 1725,
         "merged": 1,
-        "url": "https://github.com/fossasia/eventyay/pulls?q=is%3Apr%20is%3Amerged%20author%3AChaitanya-970"
+        "url": "https://github.com/fossasia/eventyay/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       },
       {
         "name": "FreeCAD",
@@ -52,7 +52,7 @@
         "organization": "FreeCAD",
         "stars": 35226,
         "merged": 1,
-        "url": "https://github.com/FreeCAD/FreeCAD/pulls?q=is%3Apr%20is%3Amerged%20author%3AChaitanya-970"
+        "url": "https://github.com/FreeCAD/FreeCAD/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       },
       {
         "name": "libreswan",
@@ -60,18 +60,18 @@
         "organization": "libreswan",
         "stars": 1017,
         "merged": 1,
-        "url": "https://github.com/libreswan/libreswan/pulls?q=is%3Apr%20is%3Amerged%20author%3AChaitanya-970"
+        "url": "https://github.com/libreswan/libreswan/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       },
       {
         "name": "processing4",
         "fullName": "processing/processing4",
         "organization": "processing",
-        "stars": 539,
+        "stars": 540,
         "merged": 1,
-        "url": "https://github.com/processing/processing4/pulls?q=is%3Apr%20is%3Amerged%20author%3AChaitanya-970"
+        "url": "https://github.com/processing/processing4/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       }
     ],
-    "updatedAt": "2026-11-07T19:42:01.794Z",
+    "updatedAt": "2026-11-07T20:44:04.633Z",
     "criteria": "Merged PRs in public, non-fork organization repositories with more than 100 stars. Personal projects and Cortex excluded."
   }
 }

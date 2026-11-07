@@ -32,7 +32,7 @@ async function githubResponse(url, env, context) {
     switch (url.pathname) {
       case '/api/github-contributions': data = await readCalendar(year); break;
       case '/api/github-oss': data = await collectMerged(path => github(path, env)); break;
-      case '/api/github-profile': data = {repos: (await github('users/Chaitanya-970', env)).public_repos}; break;
+      case '/api/github-profile': data = {repos: (await github('users/chaitanya-bhardwaj', env)).public_repos}; break;
       default: return Response.json({error: 'Not found'}, {status: 404});
     }
     const response = Response.json(data, {headers: {'Cache-Control': 'public, max-age=600'}});

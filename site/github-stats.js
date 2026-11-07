@@ -17,7 +17,7 @@ async function github(path) {
 }
 
 async function readProfile() {
-  const profile = await github('users/Chaitanya-970');
+  const profile = await github('users/chaitanya-bhardwaj');
   return {repos: profile.public_repos, updatedAt: new Date().toISOString()};
 }
 

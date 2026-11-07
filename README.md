@@ -45,6 +45,10 @@ The database stores hashed connection identifiers and reply email addresses with
 
 Run `node --test tools/contact.test.mjs` for server tests. With the preview running, `node review/contact-verify.mjs` tests the two choices and simulates delivery responses. Confirm inbox delivery with your own EmailJS account after deployment.
 
+## Cloudflare Pages
+
+The public portfolio is at [chaitanya-bhardwaj.pages.dev](https://chaitanya-bhardwaj.pages.dev/). Pages serves the static site and forwards API requests to the Worker through the binding in `cloudflare/pages/wrangler.json`. To publish an update, build from the repository root with `node tools/build.mjs` and deploy the Worker with `npx wrangler@4 deploy`. Then run `npx wrangler@4 pages deploy --project-name chaitanya-bhardwaj --branch main` from `cloudflare/pages`.
+
 ## Cloudflare Workers
 
 The Worker serves `site/` as static assets and handles the GitHub and contact APIs. Run `node tools/build.mjs`, then use `npx wrangler@4 deploy --dry-run` to check the bundle or `npx wrangler@4 dev` for a local preview. The existing Node preview remains available. See the [Workers asset routing docs](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/).
