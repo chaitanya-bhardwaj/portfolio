@@ -1,6 +1,12 @@
 import {readCalendar} from '../tools/github-calendar.mjs';
 import {collectMerged} from '../tools/github-merged.mjs';
 import {handleContact} from './contact.mjs';
+import githubSnapshot from '../tools/github-snapshot.json';
+
+const snapshots = {
+  '/api/github-profile': githubSnapshot.profile,
+  '/api/github-oss': githubSnapshot.oss
+};
 
 async function github(path, env) {
   const headers = {'Accept': 'application/vnd.github+json', 'User-Agent': 'Chaitanya-portfolio'};
@@ -15,6 +21,8 @@ async function githubResponse(url, env, context) {
   if (year && (!/^20\d{2}$/.test(year) || Number(year) < 2020 || Number(year) > new Date().getFullYear())) {
     return Response.json({error: 'Invalid year'}, {status: 400});
   }
+  const snapshot = snapshots[url.pathname];
+  if (snapshot && !env.GITHUB_TOKEN) return Response.json({...snapshot, snapshot: true});
   const key = new URL(url.pathname, url.origin);
   if (year) key.searchParams.set('year', year);
   const cached = await caches.default.match(key.href);
@@ -31,6 +39,7 @@ async function githubResponse(url, env, context) {
     context.waitUntil(caches.default.put(key.href, response.clone()).catch(() => {}));
     return response;
   } catch {
+    if (snapshot) return Response.json({...snapshot, snapshot: true});
     return Response.json({error: 'GitHub temporarily unavailable'}, {status: 502});
   }
 }

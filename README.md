@@ -20,7 +20,7 @@ Open [the local preview](http://127.0.0.1:8771/). Both extensionless project pat
 
 ## Live OSS and review
 
-`/api/github-oss` qualifies merged PRs against public, organization-owned, non-fork upstream repositories with more than100 stars. It excludes personal repositories and Cortex, caches ten minutes, and refreshes while the page is visible. Use authenticated GitHub CLI (`gh auth login`) or a server-only `GITHUB_TOKEN`; credentials never reach browser code. Static hosting requires equivalent API routes for live data.
+The GitHub counts refresh from the public GitHub API in the browser and reuse verified results for one hour. The homepage starts with dated counts from a bundled snapshot, so the counts stay visible if GitHub is unreachable. Merged PRs must be in public, organization-owned, non-fork upstream repositories with more than 100 stars. Personal repositories and Cortex are excluded. Run `node tools/refresh-github-snapshot.mjs` with the authenticated GitHub CLI to regenerate the snapshot before a release. The deployed Worker serves the dated snapshot from its profile and OSS API endpoints when no optional server-side `GITHUB_TOKEN` is configured.
 
 Run `node --test tools/github-oss.test.mjs`. Browser audit dependencies: `npm ci --prefix review/tooling`; with the local server running use `node review/restore-functional.mjs` and `node review/sol-regressions.mjs`. Scripts use installed Windows Edge. See `review/restore-review/REPORT.md` and `index.html` for results and visual comparisons.
 

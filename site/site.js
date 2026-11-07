@@ -143,7 +143,6 @@ if (calendar) {
   }catch{if(current===generation)status.textContent='GitHub is temporarily unavailable. Use View on GitHub for current activity.';}
  }
  select.addEventListener('change',loadCalendar);loadCalendar();
- fetch('/api/github-profile',{signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw new Error();return r.json();}).then(data=>{for(const key of ['repos']){if(!Number.isInteger(data[key]))throw new Error();stat(key,data[key]);}}).catch(()=>{document.querySelector('.stats-status').textContent='Profile counts are temporarily unavailable.';});
 }
 
 const steps = document.querySelectorAll('.steps details');
@@ -347,25 +346,3 @@ if (contactForm) {
 const navLinks=[...document.querySelectorAll('.mast nav a')];
 function updateNav(){const hash=location.hash||'#top';for(const link of navLinks){if(new URL(link.href).hash===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}}
 addEventListener('hashchange',updateNav);updateNav();
-
-const ossList=document.querySelector('[data-oss-list]');
-if(ossList){
- const ossStatus=document.querySelector('.oss-status');
- const loadOss=async()=>{
-  try{
-   const response=await fetch('/api/github-oss',{signal:AbortSignal.timeout(60000)});
-   if(!response.ok)throw new Error();const data=await response.json();
-   if(!Number.isInteger(data.merged)||!Array.isArray(data.repos))throw new Error();
-   document.querySelector('[data-stat="merged"]').textContent=data.merged;
-   const rows=data.repos.map(repo=>{
-    const li=document.createElement('li');const link=document.createElement('a');
-    link.href=repo.url;link.textContent=repo.fullName+' ↗';
-    const detail=document.createElement('span');detail.textContent=repo.merged+' merged '+(repo.merged===1?'PR':'PRs')+' · '+repo.stars.toLocaleString()+' stars';
-    li.append(link,detail);return li;
-   });
-   ossList.replaceChildren(...rows);
-   ossStatus.textContent=(rows.length?rows.length+' upstream repositories':'No qualifying merged PRs found')+' · Checked '+new Date(data.updatedAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · Refreshes every 10 minutes';
-  }catch{ossStatus.textContent='Live verification is unavailable. Showing previously verified contribution links; the merged-PR total is not estimated.';document.querySelector('[data-stat="merged"]').textContent='—';}
- };
- loadOss();setInterval(()=>{if(!document.hidden)loadOss();},600000);
-}
