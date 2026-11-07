@@ -179,3 +179,23 @@ html{scroll-padding-top:150px}.shell{width:min(1120px,calc(100% - 48px))}
 .specimen figcaption{font-size:.75rem;max-width:calc(100% - 24px);overflow-wrap:anywhere}
 .identity p{font-size:.7rem;letter-spacing:.08em;padding-inline:12px}
 .github-metrics span,.calendar-head label{font-size:.7rem;overflow-wrap:anywhere}
+/* Phone layout: readable identity, unobscured screenshots and native-size inputs. */
+@media(max-width:650px){
+ .identity{width:180px;height:180px;min-height:180px;border-radius:50%;padding:12px}
+ .identity p{padding:0;font-size:.7rem;letter-spacing:.06em;line-height:1.7}
+ .specimen.photo{grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ .specimen.photo figcaption{position:static;max-width:100%;width:100%;font-size:.7rem;line-height:1.5}
+ .preview-art:has(.photo){height:190px}
+ .contact-form input,.contact-form textarea,.calendar-controls select{font-size:16px}
+ .calendar-controls>div{flex-wrap:wrap}
+ .contact-cards article{grid-template-rows:30px auto minmax(50px,1fr) 44px}
+}
+@media(max-height:450px) and (max-width:800px){.preview-art{height:120px}.project-preview{scroll-padding-top:52px}}
+@media(max-width:800px){
+ .specimen.diagram{grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ .specimen.diagram ol{padding:0;gap:6px;width:100%;align-self:center}
+ .specimen.diagram li{font-size:.75rem;line-height:1.4;padding:6px 8px}
+ .specimen.diagram figcaption{position:static;max-width:100%;font-size:.7rem;line-height:1.5}
+}
+
+@media(max-width:800px){.preview-art:has(.diagram){height:190px}}
