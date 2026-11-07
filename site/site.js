@@ -213,29 +213,45 @@ if (contactForm) {
   const canSend = Boolean(serviceId && templateId && publicKey);
   const fields = [...contactForm.querySelectorAll('input, textarea[name]')];
   const submit = contactForm.querySelector('[type="submit"]');
-  const submitLabel = submit.querySelector('[data-contact-submit]');
   const status = contactForm.querySelector('.form-status');
   const draft = contactForm.querySelector('.contact-draft');
   const openDraft = draft.querySelector('[data-open-draft]');
+  const sendEmail = draft.querySelector('[data-send-email]');
+  const copyDraft = draft.querySelector('[data-copy-draft]');
+  const draftNote = draft.querySelector('[data-draft-note]');
   const manualDraft = draft.querySelector('[data-manual-draft]');
   const draftText = manualDraft.querySelector('textarea');
 
+  let preparedMessage;
+  sendEmail.disabled = !canSend;
+
   function showDraft(subject, body) {
-    const href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`;
-    // Mail apps differ in how much text they accept in a mailto URL.
-    openDraft.hidden = href.length > 1800;
-    if (openDraft.hidden) openDraft.removeAttribute('href');
-    else openDraft.href = href;
+    const appUrl = `mailto:${recipient}?subject=${encodeURIComponent(subject)}`;
+    const fullUrl = `${appUrl}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`;
+    // Give long messages a copy option without relying on the mail app's URL limit.
+    const longDraft = fullUrl.length > 1800;
+    openDraft.href = longDraft ? appUrl : fullUrl;
     draftText.value = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
+    const notes = [];
+    if (longDraft) notes.push('Copy the full draft before opening your email app.');
+    if (!canSend) notes.push('Sending from this site is currently unavailable.');
+    draftNote.textContent = notes.join(' ');
+    draftNote.hidden = notes.length === 0;
     draft.hidden = false;
-    return openDraft.hidden;
   }
 
-  draft.querySelector('[data-copy-draft]').addEventListener('click', async () => {
+  openDraft.addEventListener('click', event => {
+    if (submit.disabled) event.preventDefault();
+  });
+
+  copyDraft.addEventListener('click', async () => {
+    const copiedMessage = preparedMessage;
     try {
       await navigator.clipboard.writeText(draftText.value);
+      if (preparedMessage !== copiedMessage || submit.disabled) return;
       status.textContent = 'Draft copied. Paste it into your email app or webmail.';
     } catch {
+      if (preparedMessage !== copiedMessage || submit.disabled) return;
       manualDraft.hidden = false;
       draftText.focus();
       draftText.select();
@@ -246,12 +262,13 @@ if (contactForm) {
   contactForm.addEventListener('input', event => {
     if (!fields.includes(event.target)) return;
     event.target.setCustomValidity('');
+    preparedMessage = undefined;
     status.textContent = '';
     draft.hidden = true;
     manualDraft.hidden = true;
   });
 
-  contactForm.addEventListener('submit', async event => {
+  contactForm.addEventListener('submit', event => {
     event.preventDefault();
     if (submit.disabled || !contactForm.reportValidity()) return;
 
@@ -268,18 +285,21 @@ if (contactForm) {
     const message = data.get('message').trim();
     const subject = `Portfolio enquiry from ${name}`;
     const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-    draft.hidden = true;
+    preparedMessage = {user_name: name, user_email: email, message};
     manualDraft.hidden = true;
+    showDraft(subject, body);
+    status.textContent = 'Draft ready. Choose how to send it.';
+  });
 
-    if (!canSend) {
-      const longDraft = showDraft(subject, body);
-      status.textContent = longDraft ? 'Your message is long. Copy the draft to keep the full text.' : 'Draft ready. Open it in your email app or copy it.';
-      return;
-    }
+  sendEmail.addEventListener('click', async () => {
+    if (!canSend || !preparedMessage || submit.disabled) return;
 
     submit.disabled = true;
+    sendEmail.disabled = true;
+    copyDraft.disabled = true;
+    openDraft.setAttribute('aria-disabled', 'true');
     fields.forEach(field => { field.readOnly = true; });
-    submitLabel.textContent = 'Sending…';
+    sendEmail.textContent = 'Sending…';
     status.textContent = 'Sending your message…';
     try {
       const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
@@ -289,27 +309,32 @@ if (contactForm) {
           service_id: serviceId,
           template_id: templateId,
           user_id: publicKey,
-          template_params: {user_name: name, user_email: email, message}
+          template_params: preparedMessage
         }),
         signal: AbortSignal.timeout(10000)
       });
       if (!response.ok) throw new Error('Email provider returned an error.');
       contactForm.reset();
+      preparedMessage = undefined;
+      draft.hidden = true;
+      manualDraft.hidden = true;
+      draftText.value = '';
+      openDraft.removeAttribute('href');
+      submit.disabled = false;
+      submit.focus();
       status.textContent = 'Message sent. Thanks for reaching out.';
     } catch {
-      showDraft(subject, body);
       status.textContent = 'Couldn’t confirm delivery. Your message is still here, and you can copy it or try again.';
     } finally {
       submit.disabled = false;
       fields.forEach(field => { field.readOnly = false; });
-      submitLabel.textContent = 'Send message';
+      sendEmail.disabled = false;
+      copyDraft.disabled = false;
+      openDraft.removeAttribute('aria-disabled');
+      sendEmail.textContent = 'Send from this site';
     }
   });
 
-  if (canSend) {
-    submitLabel.textContent = 'Send message';
-    contactForm.querySelector('.form-note').textContent = 'Your message is sent from this page using EmailJS.';
-  }
   contactForm.hidden = false;
 }
 const navLinks=[...document.querySelectorAll('.mast nav a')];

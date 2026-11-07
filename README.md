@@ -26,11 +26,11 @@ Run `node --test tools/github-oss.test.mjs`. Browser audit dependencies: `npm ci
 
 ## Contact form
 
-With no EmailJS configuration, the form prepares a draft visitors can open in an email app or copy into webmail. Long messages use the copy option so the draft keeps the full text.
+Prepare email opens a choice between an email app and sending from the site. Visitors can also copy the draft into webmail. For long messages, the form asks visitors to copy the text before opening their email app. Sending from the site becomes available once the deployed build has an EmailJS configuration.
 
 To enable in-page sending, connect a sending service in EmailJS and create a contact template. Set the template's To field to the portfolio's university email address, use `{{user_email}}` for Reply To, and include `{{user_name}}`, `{{user_email}}`, and `{{message}}` in the template. Use a fixed recipient and escaped template variables. Configure the allowed origins in EmailJS where supported, including the exact local origin for a delivery test and the production origin for the deployed site.
 
-Set these public identifiers before running `node tools/build.mjs`. The build embeds them in the generated page.
+Set these public identifiers in the hosting platform’s build environment before running `node tools/build.mjs`. Deploy the generated `site/` directory. Visitors can use the published form directly.
 
 - `PORTFOLIO_EMAILJS_SERVICE_ID`
 - `PORTFOLIO_EMAILJS_TEMPLATE_ID`

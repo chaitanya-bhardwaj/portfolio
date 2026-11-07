@@ -19,10 +19,10 @@ try {
   const email = form.getByLabel('Email', {exact: true});
   const message = form.getByLabel('Project / Message', {exact: true});
   const status = form.getByRole('status');
-  const open = form.getByRole('link', {name: 'Open prepared email'});
+  const open = form.getByRole('link', {name: 'Open in email app'});
   const copy = form.getByRole('button', {name: 'Copy email draft'});
   const prepare = form.getByRole('button', {name: 'Prepare email'});
-  const send = form.locator('[type=submit]');
+  const send = form.locator('[data-send-email]');
   const body = 'Line one + & ? # %\nLine two: caf\u00e9 \ud83d\ude00\nBcc: unwanted@example.com';
 
   const waitForStatus = text => status.getByText(text, {exact: false}).waitFor();
@@ -74,6 +74,8 @@ try {
   assert.equal(await focusedField(), 'sender-message');
   await message.fill(body);
   await prepare.tap();
+  assert.equal(await send.isVisible(), true);
+  assert.equal(await send.isDisabled(), true, 'in-page sending needs a provider configuration');
   const url = new URL(await open.getAttribute('href'));
   assert.equal(url.pathname, recipient);
   assert.equal(url.searchParams.get('subject'), 'Portfolio enquiry from Demo & Co');
@@ -88,7 +90,9 @@ try {
   await message.fill('x'.repeat(4000));
   assert.equal(await copy.isVisible(), false, 'editing hides stale draft');
   await prepare.tap();
-  assert.equal(await open.isVisible(), false, 'long drafts use copy');
+  const longUrl = new URL(await open.getAttribute('href'));
+  assert.equal(longUrl.searchParams.has('body'), false, 'long drafts use the copy action for the message body');
+  assert.match(await form.locator('[data-draft-note]').innerText(), /Copy the full draft/);
   await copy.tap();
   assert.ok((await form.getByLabel('Copy this draft into your email app').inputValue()).endsWith('x'.repeat(4000)));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -101,6 +105,13 @@ try {
   });
   await page.reload();
   await fillContact();
+  assert.equal(await send.isVisible(), false);
+  await prepare.tap();
+  await waitForStatus('Choose how to send it');
+  assert.equal(await open.isVisible(), true);
+  assert.equal(await send.isEnabled(), true);
+  assert.equal(await send.isVisible(), true);
+  assert.equal(requestCount, 0, 'preparation alone never contacts the provider');
   await send.tap();
   await waitForStatus('confirm delivery');
   assert.equal(await message.inputValue(), body, 'provider error preserves input');
@@ -115,18 +126,22 @@ try {
   assert.equal(await send.isDisabled(), true);
   assert.equal(await message.getAttribute('readonly'), '');
   await pendingRequest;
-  await form.evaluate(form => form.dispatchEvent(new Event('submit', {cancelable: true})));
+  await send.evaluate(button => button.dispatchEvent(new Event('click', {bubbles: true})));
+  assert.equal(await prepare.isDisabled(), true);
+  assert.equal(await open.getAttribute('aria-disabled'), 'true');
   assert.equal(requestCount, 3, 'pending send blocks repeat submit');
   releaseResponse();
   await waitForStatus('Message sent');
   assert.equal(await message.inputValue(), '');
+  assert.equal(await send.isVisible(), false, 'successful send closes the delivery choices');
+  assert.equal(await open.isVisible(), false);
   assert.deepEqual(payload, {service_id: 'test-service', template_id: 'test-template', user_id: 'test-public', template_params: {user_name: 'Demo & Co', user_email: 'tester+qa@example.com', message: body}});
   assert.deepEqual(errors, []);
   const noJs = await browser.newPage({javaScriptEnabled: false});
   await noJs.goto(base);
   assert.equal(await noJs.locator('.contact-form').isVisible(), false);
   assert.equal(await noJs.getByRole('link', {name: 'Write me \u2192', exact: true}).isVisible(), true);
-  console.log('PASS: required and invalid input, whitespace, special characters and Unicode, max-length draft, clipboard allowed/denied, stale draft, mobile width, mocked provider success/429/offline and duplicate-submit guard, no-JavaScript contact fallback.');
+  console.log('PASS: prepare shows both delivery choices without sending, required and invalid input, whitespace, special characters and Unicode, max-length draft, clipboard allowed/denied, stale draft, mobile width, mocked provider success/429/offline and duplicate-submit guard, no-JavaScript contact fallback.');
 } finally {
   await browser.close();
 }
