@@ -4,8 +4,8 @@ export const quotaWindow = 31 * day;
 export const maxBody = 32 * 1024;
 
 export const quotaRules = [
-  {key: 'ip', count: 1, window: minute}, {key: 'email', count: 1, window: minute},
-  {key: 'ip', count: 3, window: day}, {key: 'email', count: 3, window: day},
+  {key: 'ip', count: 3, window: minute}, {key: 'email', count: 3, window: minute},
+  {key: 'ip', count: 5, window: day}, {key: 'email', count: 5, window: day},
   {count: 1, window: 2000}, {count: 10, window: day}, {count: 150, window: quotaWindow}
 ];
 

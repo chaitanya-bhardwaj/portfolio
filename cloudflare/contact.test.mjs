@@ -67,9 +67,13 @@ test('the Worker requires configuration, validates requests and limits simultane
 
   const results = await Promise.all([app.submit('2001:db8:5:4::1'), app.submit('2001:db8:5:4::2')]);
   assert.deepEqual(results.map(result => result.status).sort(), [200, 429]);
+  for (let attempt = 3; attempt <= 4; attempt++) {
+    app.advance(2000);
+    assert.equal((await app.submit(`2001:db8:5:4::${attempt}`)).status, 200);
+  }
   assert.equal((await app.submit('2001:db8:5:4::3', {...params, user_email: 'another@example.com'})).status, 429);
   assert.equal((await app.submit('2001:db8:5:6::1', {...params, user_email: 'REPLY@example.com'})).status, 429);
-  assert.equal(app.sent.length, 1);
+  assert.equal(app.sent.length, 3);
   assert.deepEqual(app.sent[0].template_params, params);
   assert.equal(app.sent[0].accessToken, 'test-private');
   const saved = app.db.prepare('SELECT ip, email FROM contact_attempts').get();

@@ -59,27 +59,36 @@ test('connection limits ignore spoofed forwarded IPs and changing addresses', as
   const api = await fixture(t);
   const [first, simultaneous] = await Promise.all([api.send(), api.send()]);
   assert.deepEqual([first.status, simultaneous.status].sort(), [200, 429]);
-  const retry = await api.send({...message, user_email: 'other@example.com'}, {'X-Forwarded-For': '203.0.113.8'});
-  assert.equal(retry.status, 429);
-  assert.equal(retry.headers.get('Retry-After'), '60');
-  for (let count = 0; count < 2; count++) {
-    api.advance(60_000);
-    assert.equal((await api.send()).status, 200);
+  const sameConnection = n => api.send({...message, user_email: `other${n}@example.com`}, {'X-Forwarded-For': `203.0.113.${n}`});
+  for (let n = 2; n <= 3; n++) {
+    api.advance(2000);
+    assert.equal((await sameConnection(n)).status, 200);
   }
+  const retry = await sameConnection(4);
+  assert.equal(retry.status, 429);
+  assert.equal(retry.headers.get('Retry-After'), '56');
+  api.advance(56_000);
+  assert.equal((await sameConnection(4)).status, 200);
+  api.advance(2000);
+  assert.equal((await sameConnection(5)).status, 200);
   api.advance(60_000);
-  assert.equal((await api.send()).status, 429);
+  assert.equal((await sameConnection(6)).status, 429);
   api.advance(day);
-  assert.equal((await api.send()).status, 200);
-  assert.equal(api.calls.length, 4);
+  assert.equal((await sameConnection(6)).status, 200);
+  assert.equal(api.calls.length, 6);
 });
 
 test('IPv6 address rotation and changing networks do not bypass identity limits', async t => {
   const api = await fixture(t, {trustProxy: true, providerStatus: 500});
   const forwarded = address => ({'X-Forwarded-For': `192.0.2.10, ${address}`});
   assert.equal((await api.send(message, forwarded('2001:db8:1:2::1'))).status, 502);
+  for (let attempt = 2; attempt <= 3; attempt++) {
+    api.advance(2000);
+    assert.equal((await api.send(message, forwarded(`2001:db8:1:2::${attempt}`))).status, 502);
+  }
   assert.equal((await api.send({...message, user_email: 'other@example.com'}, forwarded('2001:db8:1:2::5'))).status, 429);
   assert.equal((await api.send({...message, user_email: 'VISITOR@example.com'}, forwarded('2001:db8:1:3::1'))).status, 429);
-  assert.equal(api.calls.length, 1);
+  assert.equal(api.calls.length, 3);
 });
 
 test('global budgets persist and constrain distinct identities', async t => {
