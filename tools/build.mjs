@@ -42,7 +42,7 @@ function document(title, body, home = false) {
  return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <meta name="description" content="Chaitanya Bhardwaj’s software engineering portfolio. Selected projects, open-source contributions and contact."><meta name="theme-color" content="#f7f8f9">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script defer src="site.js"></script>${home ? '<script type="module" src="github-stats.js"></script>' : ''}</head>
+<link rel="icon" href="mark.svg?v=2"><link rel="stylesheet" href="style.css"><script defer src="site.js"></script>${home ? '<script type="module" src="github-stats.js"></script>' : ''}</head>
 <body id="top"><a class="skip" href="#main">Skip to content</a><header class="shell mast"><a class="brand" href="${root}#top">Chaitanya Bhardwaj<span aria-hidden="true">.</span></a><nav aria-label="Main navigation">${[['top','Home','home'],['background','About','about'],['open-source','Open Source','oss'],['work','Projects','work'],['skills','Skills','skills'],['contact','Contact Me','contact']].map(([id,text,glyph])=>`<a href="${root}#${id}">${icon(glyph)}<span>${text}</span></a>`).join('')}</nav><button class="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false" hidden>◐</button></header>
 <main id="main" class="shell">${body}</main><footer class="shell footer"><span>Chaitanya Bhardwaj</span><a href="#top">Back to top ↑</a></footer>
 <p id="download-status" class="shell" role="status"></p></body></html>`;
