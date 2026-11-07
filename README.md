@@ -17,3 +17,9 @@ Open [the local preview](http://127.0.0.1:8771/). Both extensionless project pat
 - `site/site.js` handles project previews and filters, workflow steps, the contribution calendar, the Oracle Bot star count, and the résumé download.
 - `resume/current.docx` supplies the browser download. The LaTeX draft is separate.
 - `review/` contains the three design concepts, captures, and verification notes.
+
+## Live OSS and review
+
+`/api/github-oss` qualifies merged PRs against public, organization-owned, non-fork upstream repositories with more than100 stars. It excludes personal repositories and Cortex, caches ten minutes, and refreshes while the page is visible. Use authenticated GitHub CLI (`gh auth login`) or a server-only `GITHUB_TOKEN`; credentials never reach browser code. Static hosting requires equivalent API routes for live data.
+
+Run `node --test tools/github-oss.test.mjs`. Browser audit dependencies: `npm ci --prefix review/tooling`; with the local server running use `node review/restore-functional.mjs` and `node review/sol-regressions.mjs`. Scripts use installed Windows Edge. See `review/restore-review/REPORT.md` and `index.html` for results and visual comparisons.
