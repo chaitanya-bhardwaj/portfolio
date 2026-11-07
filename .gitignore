@@ -11,3 +11,7 @@ Thumbs.db
 
 review/tooling/node_modules/
 .impeccable/
+
+# Local contact quota database
+*.sqlite
+*.sqlite-*

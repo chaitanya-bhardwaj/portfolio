@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {chromium} from './tooling/node_modules/playwright-core/index.mjs';
 
 const base = 'http://127.0.0.1:8771/';
-const endpoint = 'https://api.emailjs.com/api/v1.0/email/send';
+const endpoint = new URL('/api/contact', base).href;
 const recipient = 'chaitanya.2502051805@muj.manipal.edu';
 const browser = await chromium.launch({
   executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -35,12 +35,14 @@ try {
 
   // Replace all provider requests with local browser fixtures. No test email leaves this browser.
   let requestCount = 0;
-  let responseMode = 'error';
+  let responseMode = 'limited';
+  let available = false;
   let payload;
   let releaseResponse;
   let notifyPendingRequest;
   const pendingRequest = new Promise(resolve => { notifyPendingRequest = resolve; });
   await context.route(endpoint, async route => {
+    if (route.request().method() === 'GET') return route.fulfill({json: {available}});
     requestCount++;
     payload = route.request().postDataJSON();
     if (responseMode === 'hold') await new Promise(resolve => {
@@ -48,7 +50,7 @@ try {
       notifyPendingRequest();
     });
     if (responseMode === 'offline') return route.abort('internetdisconnected');
-    await route.fulfill({status: responseMode === 'error' ? 429 : 200, body: 'Fixture', headers: {'Access-Control-Allow-Origin': '*'}});
+    await route.fulfill({status: responseMode === 'limited' ? 429 : 200, json: {sent: responseMode !== 'limited'}});
   });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {value: {writeText: async text => {
@@ -98,11 +100,7 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.equal(requestCount, 0);
 
-  await page.route(base, async route => {
-    const response = await route.fetch();
-    const html = (await response.text()).replace('class="contact-form"', 'class="contact-form" data-service-id="test-service" data-template-id="test-template" data-public-key="test-public"');
-    await route.fulfill({response, body: html});
-  });
+  available = true;
   await page.reload();
   await fillContact();
   assert.equal(await send.isVisible(), false);
@@ -113,8 +111,8 @@ try {
   assert.equal(await send.isVisible(), true);
   assert.equal(requestCount, 0, 'preparation alone never contacts the provider');
   await send.tap();
-  await waitForStatus('confirm delivery');
-  assert.equal(await message.inputValue(), body, 'provider error preserves input');
+  await waitForStatus('sending limit has been reached');
+  assert.equal(await message.inputValue(), body, 'rate limiting preserves input');
   assert.equal(await copy.isVisible(), true);
   responseMode = 'offline';
   await send.tap();
@@ -135,7 +133,7 @@ try {
   assert.equal(await message.inputValue(), '');
   assert.equal(await send.isVisible(), false, 'successful send closes the delivery choices');
   assert.equal(await open.isVisible(), false);
-  assert.deepEqual(payload, {service_id: 'test-service', template_id: 'test-template', user_id: 'test-public', template_params: {user_name: 'Demo & Co', user_email: 'tester+qa@example.com', message: body}});
+  assert.deepEqual(payload, {user_name: 'Demo & Co', user_email: 'tester+qa@example.com', message: body});
   assert.deepEqual(errors, []);
   const noJs = await browser.newPage({javaScriptEnabled: false});
   await noJs.goto(base);

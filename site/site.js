@@ -209,8 +209,8 @@ if(themeButton){
 
 const contactForm = document.querySelector('.contact-form');
 if (contactForm) {
-  const {recipient, serviceId, templateId, publicKey} = contactForm.dataset;
-  const canSend = Boolean(serviceId && templateId && publicKey);
+  const {recipient} = contactForm.dataset;
+  let canSend = false;
   const fields = [...contactForm.querySelectorAll('input, textarea[name]')];
   const submit = contactForm.querySelector('[type="submit"]');
   const status = contactForm.querySelector('.form-status');
@@ -223,7 +223,15 @@ if (contactForm) {
   const draftText = manualDraft.querySelector('textarea');
 
   let preparedMessage;
-  sendEmail.disabled = !canSend;
+  fetch('/api/contact', {signal: AbortSignal.timeout(5000)})
+    .then(response => response.ok ? response.json() : null)
+    .then(settings => {
+      if (settings?.available !== true) return;
+      canSend = true;
+      sendEmail.disabled = false;
+      if (preparedMessage) showDraft(preparedMessage.subject, preparedMessage.body);
+    })
+    .catch(() => {});
 
   function showDraft(subject, body) {
     const appUrl = `mailto:${recipient}?subject=${encodeURIComponent(subject)}`;
@@ -285,7 +293,7 @@ if (contactForm) {
     const message = data.get('message').trim();
     const subject = `Portfolio enquiry from ${name}`;
     const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-    preparedMessage = {user_name: name, user_email: email, message};
+    preparedMessage = {subject, body, params: {user_name: name, user_email: email, message}};
     manualDraft.hidden = true;
     showDraft(subject, body);
     status.textContent = 'Draft ready. Choose how to send it.';
@@ -302,18 +310,17 @@ if (contactForm) {
     sendEmail.textContent = 'Sending…';
     status.textContent = 'Sending your message…';
     try {
-      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          service_id: serviceId,
-          template_id: templateId,
-          user_id: publicKey,
-          template_params: preparedMessage
-        }),
-        signal: AbortSignal.timeout(10000)
+        body: JSON.stringify(preparedMessage.params),
+        signal: AbortSignal.timeout(12000)
       });
-      if (!response.ok) throw new Error('Email provider returned an error.');
+      if (response.status === 429) {
+        status.textContent = 'The site’s sending limit has been reached. Try again later or use your email app.';
+        return;
+      }
+      if (!response.ok || (await response.json()).sent !== true) throw new Error('Email delivery was not confirmed.');
       contactForm.reset();
       preparedMessage = undefined;
       draft.hidden = true;

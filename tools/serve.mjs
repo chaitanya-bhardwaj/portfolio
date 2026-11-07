@@ -1,10 +1,13 @@
+import {contactFromEnvironment} from './contact.mjs';
 import {mergedContributions} from './github-oss.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 
 const root = resolve(process.argv[3] || 'site');
-const port = Number(process.argv[2] || 8766);
+const port = Number(process.argv[2] || process.env.PORT || 8766);
+const host = process.env.PORTFOLIO_HOST || '127.0.0.1';
+const contact = await contactFromEnvironment(process.env, root);
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
@@ -40,6 +43,10 @@ createServer(async (request, response) => {
   try {
     const requestUrl = new URL(request.url, 'http://localhost');
     const pathname = decodeURIComponent(requestUrl.pathname);
+    if (pathname === '/api/contact') {
+      await contact(request, response);
+      return;
+    }
     if (pathname === '/api/github-contributions') {
       try {
         const year = requestUrl.searchParams.get('year') || '';
@@ -88,6 +95,6 @@ createServer(async (request, response) => {
     response.writeHead(404);
     response.end('Not found');
   }
-}).listen(port, '127.0.0.1', () => {
+}).listen(port, host, () => {
   process.stdout.write('Local preview: http://127.0.0.1:' + port + '\n');
 });

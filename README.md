@@ -26,14 +26,21 @@ Run `node --test tools/github-oss.test.mjs`. Browser audit dependencies: `npm ci
 
 ## Contact form
 
-Prepare email opens a choice between an email app and sending from the site. Visitors can also copy the draft into webmail. For long messages, the form asks visitors to copy the text before opening their email app. Sending from the site becomes available once the deployed build has an EmailJS configuration.
+Prepare email opens a choice between an email app and sending from the site. Visitors can also copy the draft into webmail. For long messages, the form asks visitors to copy the text before opening their email app.
 
-To enable in-page sending, connect a sending service in EmailJS and create a contact template. Set the template's To field to the portfolio's university email address, use `{{user_email}}` for Reply To, and include `{{user_name}}`, `{{user_email}}`, and `{{message}}` in the template. Use a fixed recipient and escaped template variables. Configure the allowed origins in EmailJS where supported, including the exact local origin for a delivery test and the production origin for the deployed site.
+Direct sending requires the Node 24 server in `tools/serve.mjs`. A static upload of `site/` supports email drafts and copying. Run `node tools/build.mjs` before deployment. Set `PORTFOLIO_HOST=0.0.0.0` if your host requires it. The server reads the platform's `PORT` when no port is passed as an argument.
 
-Set these public identifiers in the hosting platform’s build environment before running `node tools/build.mjs`. Deploy the generated `site/` directory. Visitors can use the published form directly.
+Connect a sending service in EmailJS and create a contact template. Set To to the university inbox, use `{{user_email}}` for Reply To, and include escaped `{{user_name}}`, `{{user_email}}`, and `{{message}}` variables. Keep the recipient fixed and turn off automatic replies. In EmailJS Account Security, enable API access for non-browser applications and require the private key. This ensures direct provider calls also require a credential held by the server.
+
+Set these variables in the server runtime environment. The browser receives only a flag indicating whether sending is available.
 
 - `PORTFOLIO_EMAILJS_SERVICE_ID`
 - `PORTFOLIO_EMAILJS_TEMPLATE_ID`
 - `PORTFOLIO_EMAILJS_PUBLIC_KEY`
+- `PORTFOLIO_EMAILJS_PRIVATE_KEY`
+- `PORTFOLIO_CONTACT_ORIGIN` set to the exact public origin with no trailing slash
+- `PORTFOLIO_CONTACT_DB` set to a SQLite file on a persistent volume outside the public site directory
 
-The form uses the [EmailJS send endpoint](https://www.emailjs.com/docs/rest-api/send/). With the preview server running, `node review/contact-verify.mjs` tests draft handling and simulates the provider responses locally. To verify mailbox delivery, use your own EmailJS configuration and send a test message to your own inbox.
+The database stores hashed connection identifiers and reply email addresses with timestamps. The form permits one send attempt per minute and three per rolling day for each connection or reply address. The site also permits at most one attempt every two seconds, ten per rolling day, and 150 per rolling 31 days. Failed attempts count because the provider may have processed them. Run the service as one instance on its persistent volume so all requests share the same counters. Leave `PORTFOLIO_CONTACT_TRUST_PROXY` unset unless the server is reachable only through a trusted reverse proxy that appends the actual client IP as the last value in `X-Forwarded-For`. If deployed behind such a proxy, set it to `1` for per-visitor connection limits.
+
+Run `node --test tools/contact.test.mjs` for server tests. With the preview running, `node review/contact-verify.mjs` tests the two choices and simulates delivery responses. Confirm inbox delivery with your own EmailJS account after deployment.
