@@ -1,7 +1,7 @@
 {
   "profile": {
     "repos": 31,
-    "updatedAt": "2026-11-07T20:44:04.633Z"
+    "updatedAt": "2026-11-07T20:59:42.649Z"
   },
   "oss": {
     "merged": 20,
@@ -50,7 +50,7 @@
         "name": "FreeCAD",
         "fullName": "FreeCAD/FreeCAD",
         "organization": "FreeCAD",
-        "stars": 35226,
+        "stars": 35227,
         "merged": 1,
         "url": "https://github.com/FreeCAD/FreeCAD/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       },
@@ -71,7 +71,7 @@
         "url": "https://github.com/processing/processing4/pulls?q=is%3Apr%20is%3Amerged%20author%3Achaitanya-bhardwaj"
       }
     ],
-    "updatedAt": "2026-11-07T20:44:04.633Z",
-    "criteria": "Merged PRs in public, non-fork organization repositories with more than 100 stars. Personal projects and Cortex excluded."
+    "updatedAt": "2026-11-07T20:59:42.649Z",
+    "criteria": "Merged PRs in public, non-fork organization repositories with more than 100 stars. Personal projects, Cortex, and domain registry requests excluded."
   }
 }

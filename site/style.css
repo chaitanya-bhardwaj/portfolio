@@ -221,3 +221,11 @@ html{scroll-padding-top:150px}.shell{width:min(1120px,calc(100% - 48px))}
  }
 }
 @media(prefers-reduced-motion:reduce){.identity{animation:none}.preview-art .specimen{transition:none}}
+
+/* Skill stacks */
+.skills-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.skills-grid ul{display:grid;gap:8px;margin-top:16px}
+.skills-grid li{display:flex;align-items:center;gap:10px;min-width:0;padding:7px 10px;background:var(--canvas);border-radius:8px;color:var(--ink);font-size:.87rem}
+.skill-logo{display:block;width:20px;height:20px;flex:0 0 20px;color:var(--accent)}
+[data-theme=dark] img.skill-logo:not([data-logo=playwright]){filter:invert(1)}
+@media(max-width:760px){.skills-grid{grid-template-columns:1fr}}

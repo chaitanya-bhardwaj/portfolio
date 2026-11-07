@@ -1,7 +1,8 @@
 const user = 'chaitanya-bhardwaj';
+const excludedRepos = new Set(['is-a-dev/register', 'free-domains/is-a.bot', 'is-a-dev/is-a.bot']);
 
 export function qualifies(repo){
- return repo.owner?.type==='Organization' && repo.owner?.login?.toLowerCase()!==user.toLowerCase() && repo.fork===false && repo.private===false && repo.stargazers_count>100 && repo.name?.toLowerCase()!=='cortex';
+ return repo.owner?.type==='Organization' && repo.owner?.login?.toLowerCase()!==user.toLowerCase() && repo.fork===false && repo.private===false && repo.stargazers_count>100 && repo.name?.toLowerCase()!=='cortex' && !excludedRepos.has(repo.full_name?.toLowerCase());
 }
 export async function collectMerged(request){
  const items=[];
@@ -29,5 +30,5 @@ export async function collectMerged(request){
   }));
  }
  repos.sort((a,b)=>b.merged-a.merged||a.fullName.localeCompare(b.fullName));
- return {merged:repos.reduce((n,r)=>n+r.merged,0),repos,updatedAt:new Date().toISOString(),criteria:'Merged PRs in public, non-fork organization repositories with more than 100 stars. Personal projects and Cortex excluded.'};
+ return {merged:repos.reduce((n,r)=>n+r.merged,0),repos,updatedAt:new Date().toISOString(),criteria:'Merged PRs in public, non-fork organization repositories with more than 100 stars. Personal projects, Cortex, and domain registry requests excluded.'};
 }

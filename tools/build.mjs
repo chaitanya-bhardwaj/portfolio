@@ -5,7 +5,7 @@ const snapshot = JSON.parse(await readFile(new URL('./github-snapshot.json', imp
 const snapshotDate = new Intl.DateTimeFormat('en', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(snapshot.oss.updatedAt));
 
 const github = 'https://github.com/chaitanya-bhardwaj';
-const contactEmail = 'chaitanya.2502051805@muj.manipal.edu';
+const contactEmail = 'chaitanyabh97@gmail.com';
 const resume = '<a class="resume" href="resume-data.bin" data-resume download="Chaitanya Bhardwaj Resume.docx">Résumé <span aria-hidden="true">↓</span></a>';
 const arrow = '<span aria-hidden="true">↗</span>';
 const links = items => `<div class="links">${items.map(([url,text])=>`<a href="${url}">${text} ${arrow}</a>`).join('')}</div>`;
@@ -47,6 +47,100 @@ function document(title, body, home = false) {
 <main id="main" class="shell">${body}</main><footer class="shell footer"><span>Chaitanya Bhardwaj</span><a href="#top">Back to top ↑</a></footer>
 <p id="download-status" class="shell" role="status"></p></body></html>`;
 }
+const skillGroups = [
+  [
+    "Languages",
+    [
+      [
+        "Python",
+        "python"
+      ],
+      [
+        "C",
+        "c"
+      ],
+      [
+        "C++",
+        "cplusplus"
+      ],
+      [
+        "TypeScript",
+        "typescript"
+      ],
+      [
+        "JavaScript",
+        "javascript"
+      ]
+    ]
+  ],
+  [
+    "Web development",
+    [
+      [
+        "React",
+        "react"
+      ],
+      [
+        "Node.js",
+        "nodedotjs"
+      ],
+      [
+        "Express",
+        "express"
+      ],
+      [
+        "MongoDB",
+        "mongodb"
+      ]
+    ]
+  ],
+  [
+    "AI & automation",
+    [
+      [
+        "RAG",
+        "retrieval"
+      ],
+      [
+        "Agent workflows",
+        "workflow"
+      ],
+      [
+        "MCP",
+        "modelcontextprotocol"
+      ],
+      [
+        "Playwright",
+        "playwright"
+      ],
+      [
+        "Machine learning · basic",
+        "model"
+      ],
+      [
+        "Computer vision · basic",
+        "vision"
+      ]
+    ]
+  ]
+];
+const skillGlyphs = {
+  "retrieval": "M4 4h10v12H4z M7 8h4 M7 11h4 M14 14l6 6",
+  "workflow": "M3 9h6v6H3z M15 3h6v6h-6z M15 15h6v6h-6z M9 12h3m0 0V6h3m-3 6v6h3",
+  "model": "M4 17l5-6 4 3 6-7 M4 20h16 M4 20V4",
+  "vision": "M3 8V4h4m10 0h4v4m0 8v4h-4M7 20H3v-4m5-4h8m-4-4v8"
+};
+function renderSkillGroup([name, skills]) {
+  const items = skills.map(([label, slug]) => {
+    const glyph = skillGlyphs[slug];
+    const logo = glyph
+      ? '<svg class="skill-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + glyph + '"/></svg>'
+      : '<img class="skill-logo" data-logo="' + slug + '" src="assets/skills/' + slug + '.svg" width="20" height="20" alt="">';
+    return '<li>' + logo + '<span>' + label + '</span></li>';
+  }).join('');
+  return '<article><h3>' + name + '</h3><ul>' + items + '</ul></article>';
+}
+
 const home = `
 <section class="intro" aria-labelledby="title"><div class="hero-main">${label('Software engineering · AI tooling')}<h1 id="title">Chaitanya Bhardwaj<span>.</span></h1><p class="hero-role">Coding agents. Browser automation.<br>Software that connects the pieces.</p><p class="hero-description">I build agent workflows and web apps, and contribute to open-source compilers and developer tools.</p><div class="hero-actions"><a class="resume" href="#work">Explore work ↓</a><a href="#contact">Get in touch ↗</a><a href="${github}">GitHub ↗</a></div></div><div class="identity" aria-label="CB monogram"><span>CB<span class="identity-dot">.</span></span><p>CHAITANYA BHARDWAJ<br>DEVELOPER / BUILDER</p></div></section>
 <section id="work" class="section"><div class="section-head"><div><h2>Selected work</h2></div>
@@ -55,8 +149,8 @@ const home = `
 <div class="grid">${projects.map(card).join('')}</div></section>
 <section id="open-source" class="section"><div class="section-title"><h2>Contributions & community</h2><p>Live GitHub activity and open-source work.</p></div><div class="github-panel"><figure class="calendar" data-calendar><figcaption><p data-calendar-status role="status">Loading from GitHub…</p><div class="calendar-controls"><label for="calendar-year">SELECT YEAR</label><div><select id="calendar-year"><option value="">Last 12 months</option>${[new Date().getFullYear(),new Date().getFullYear()-1].map(y=>`<option value="${y}">${y}</option>`).join('')}</select><a class="resume" href="${github}">View on GitHub ${arrow}</a></div></div></figcaption><div class="calendar-scroll" tabindex="0" role="region" aria-label="GitHub contribution calendar; scroll horizontally for all months"><div class="calendar-plot" hidden></div></div></figure><div class="github-metrics"><div><strong data-stat="contributions">—</strong><span>CONTRIBUTIONS IN PERIOD</span></div><div><strong data-stat="days">—</strong><span>ACTIVE DAYS IN PERIOD</span></div><div><strong data-stat="repos">${snapshot.profile.repos}</strong><span>PUBLIC REPOSITORIES</span></div><div><strong data-stat="merged">${snapshot.oss.merged}</strong><span>MERGED OSS PRS · ALL TIME</span></div></div><div class="github-foot"><div><strong>chaitanya-bhardwaj</strong><p>Compilers, developer tools and open-source applications.</p></div><div class="github-actions"><a href="${github}">${icon('github')} View profile ${arrow}</a><a href="#oss-contributions">Explore contributions ↓</a></div><p class="stats-status" role="status">Public repositories checked ${snapshotDate}.</p></div></div><div class="oss-heading" id="oss-contributions"><h3>Open-source contributions</h3><p>Verified merged PRs in organization-owned, non-fork repositories with more than 100 stars.</p><p class="oss-status" role="status">Merged PRs checked ${snapshotDate}.</p></div><ul class="contributions" data-oss-list data-snapshot-date="${snapshot.oss.updatedAt}">${openSource.map(([name,desc,url])=>`<li><a href="${url}">${name} ${arrow}</a><span>${desc}</span></li>`).join('')}</ul></section>
 <section id="background" class="section"><div class="section-title"><h2>About me</h2><p>The person behind the projects.</p></div><div class="about-grid"><article><span class="label">01 / Education</span><h3>Computer Science</h3><p>Manipal University Jaipur<br>CGPA 8.74</p></article><article><span class="label">02 / Community</span><h3>IEEE Computer Society</h3><p>Senior Coordinator<br>Technical team</p></article></div></section>
-<section id="skills" class="section"><div class="section-title"><h2>Skills & tools</h2><p>What I build with.</p></div><div class="skills-grid">${[['Languages',['Python','Rust','C++','JavaScript']],['Web development',['React','Node.js','Express','MongoDB']],['AI & automation',['RAG','Agent workflows','MCP','Playwright']],['Foundations',['Machine learning · basic','Computer vision · basic','Git & GitHub']]].map(([name,items])=>`<article><h3>${name}</h3><ul>${items.map(item=>`<li>${item}</li>`).join('')}</ul></article>`).join('')}</div></section>
-<section id="contact" class="section contact"><div class="section-title"><h2>Get in touch</h2><p>Have an AI engineering opportunity or a project to discuss? Let’s connect.</p></div><div class="contact-layout"><div class="contact-cards">${[['mail','Email','chaitanya.2502051805@<wbr>muj.manipal.edu','mailto:'+contactEmail,'Write me'],['github','GitHub','chaitanya-bhardwaj',github,'View profile'],['linkedin','LinkedIn','Chaitanya Bhardwaj','https://www.linkedin.com/in/chaitanya-bhardwaj-1a1a81372/','Connect']].map(([glyph,name,detail,url,cta])=>`<article>${icon(glyph)}<h3>${name}</h3><p>${detail}</p><a href="${url}">${cta} →</a></article>`).join('')}<article>${icon('resume')}<h3>Résumé</h3><p>Experience, projects<br>and skills</p>${resume}</article></div><form class="contact-form" data-recipient="${contactEmail}" hidden><label for="sender-name">Name</label><input id="sender-name" name="name" autocomplete="name" placeholder="Your name" required maxlength="120"><label for="sender-email">Email</label><input id="sender-email" name="email" type="email" autocomplete="email" placeholder="Your email" required maxlength="254"><label for="sender-message">Project / Message</label><textarea id="sender-message" name="message" placeholder="Tell me about the opportunity or project" required maxlength="4000" rows="5"></textarea><button class="resume" type="submit">Prepare email ${icon('contact')}</button><p class="form-note">Prepare your message, then choose how to send it.</p><p class="form-status" role="status"></p><div class="contact-draft" hidden><div class="contact-draft-actions"><a data-open-draft>Open in email app</a><button type="button" data-send-email disabled>Send from this site</button><button type="button" data-copy-draft>Copy email draft</button></div><p class="form-note" data-draft-note hidden></p><div data-manual-draft hidden><label for="contact-draft-text">Copy this draft into your email app</label><textarea id="contact-draft-text" readonly rows="5"></textarea></div></div></form><noscript><p>Use the Write me link to get in touch.</p></noscript></div><div class="contact-bottom"><p>Open to paid, remote, part-time AI engineering internships.</p><div class="coding-profiles"><span>Problem solving</span>${links([['https://leetcode.com/u/CZoV7jWXRY/','LeetCode'],['https://codeforces.com/profile/Chaitanya97','Codeforces']])}</div></div></section>`;
+<section id="skills" class="section"><div class="section-title"><h2>Skills & tools</h2></div><div class="skills-grid">${skillGroups.map(renderSkillGroup).join('')}</div></section>
+<section id="contact" class="section contact"><div class="section-title"><h2>Get in touch</h2><p>Have an AI engineering opportunity or a project to discuss? Let’s connect.</p></div><div class="contact-layout"><div class="contact-cards">${[['mail','Email','chaitanyabh97@<wbr>gmail.com','mailto:'+contactEmail,'Write me'],['github','GitHub','chaitanya-bhardwaj',github,'View profile'],['linkedin','LinkedIn','Chaitanya Bhardwaj','https://www.linkedin.com/in/chaitanya-bhardwaj-1a1a81372/','Connect']].map(([glyph,name,detail,url,cta])=>`<article>${icon(glyph)}<h3>${name}</h3><p>${detail}</p><a href="${url}">${cta} →</a></article>`).join('')}<article>${icon('resume')}<h3>Résumé</h3><p>Experience, projects<br>and skills</p>${resume}</article></div><form class="contact-form" data-recipient="${contactEmail}" hidden><label for="sender-name">Name</label><input id="sender-name" name="name" autocomplete="name" placeholder="Your name" required maxlength="120"><label for="sender-email">Email</label><input id="sender-email" name="email" type="email" autocomplete="email" placeholder="Your email" required maxlength="254"><label for="sender-message">Project / Message</label><textarea id="sender-message" name="message" placeholder="Tell me about the opportunity or project" required maxlength="4000" rows="5"></textarea><button class="resume" type="submit">Prepare email ${icon('contact')}</button><p class="form-note">Prepare your message, then choose how to send it.</p><p class="form-status" role="status"></p><div class="contact-draft" hidden><div class="contact-draft-actions"><a data-open-draft>Open in email app</a><button type="button" data-send-email disabled>Send from this site</button><button type="button" data-copy-draft>Copy email draft</button></div><p class="form-note" data-draft-note hidden></p><div data-manual-draft hidden><label for="contact-draft-text">Copy this draft into your email app</label><textarea id="contact-draft-text" readonly rows="5"></textarea></div></div></form><noscript><p>Use the Write me link to get in touch.</p></noscript></div><div class="contact-bottom"><p>Open to paid, remote, part-time AI engineering internships.</p><div class="coding-profiles"><span>Problem solving</span>${links([['https://leetcode.com/u/CZoV7jWXRY/','LeetCode'],['https://codeforces.com/profile/Chaitanya97','Codeforces']])}</div></div></section>`;
 const write = (path, text) => writeFile(new URL('../site/' + path, import.meta.url), text);
 await write('index.html', document('Chaitanya Bhardwaj · Software Engineering', home, true));
 for (const [index, project] of projects.entries()) {
