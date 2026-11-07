@@ -8,6 +8,16 @@
     "directory": "./site",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/api/*"]
-  }
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "CONTACT_DB",
+      "database_name": "portfolio-contact",
+      "database_id": "4e1f3b12-a38a-4211-95f4-75d434cfadf7",
+      "migrations_dir": "cloudflare/migrations"
+    }
+  ]
 }
