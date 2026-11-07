@@ -1,11 +1,7 @@
+import {emailConfig, isConfigured, maxBody, networkPrefix, quotaRules, quotaWindow, sendMessage, validateMessage} from './contact-common.mjs';
 import {createHmac} from 'node:crypto';
-import {isIP, SocketAddress} from 'node:net';
+import {isIP} from 'node:net';
 import {resolve, relative, isAbsolute, sep} from 'node:path';
-
-const minute = 60_000;
-const day = 1440 * minute;
-const quotaWindow = 31 * day;
-const maxBody = 32 * 1024;
 
 function json(response, status, body, headers = {}) {
   response.writeHead(status, {'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers});
@@ -15,18 +11,7 @@ function json(response, status, body, headers = {}) {
 function networkIdentity(request, trustProxy) {
   // Only trust the last value when the sole, trusted proxy appends the client IP.
   const forwarded = request.headers['x-forwarded-for']?.split(',').at(-1)?.trim();
-  const address = (trustProxy && isIP(forwarded || '') ? forwarded : request.socket.remoteAddress || '').toLowerCase();
-  const mapped = address.replace(/^::ffff:/, '');
-  if (isIP(mapped) === 4) return mapped;
-  if (isIP(address) !== 6) return 'unknown';
-  const canonical = new SocketAddress({address, family: 'ipv6'}).address;
-  const [before, after] = canonical.split('::');
-  const prefix = before ? before.split(':') : [];
-  if (after !== undefined) {
-    const suffix = after ? after.split(':') : [];
-    prefix.push(...Array(8 - prefix.length - suffix.length).fill('0'), ...suffix);
-  }
-  return `${prefix.slice(0, 4).join(':')}/64`;
+  return networkPrefix(trustProxy && isIP(forwarded || '') ? forwarded : request.socket.remoteAddress);
 }
 
 function prepareLimits(db) {
@@ -46,13 +31,9 @@ function prepareLimits(db) {
       const attempts = recent.all();
       const byIp = attempts.filter(item => item.ip === ip);
       const byEmail = attempts.filter(item => item.email === email);
-      const limits = [
-        [byIp, 1, minute], [byEmail, 1, minute],
-        [byIp, 3, day], [byEmail, 3, day],
-        [attempts, 1, 2000], [attempts, 10, day], [attempts, 150, quotaWindow]
-      ];
       let retryAfter = 0;
-      for (const [rows, limit, window] of limits) {
+      for (const {key, count: limit, window} of quotaRules) {
+        const rows = key === 'ip' ? byIp : key === 'email' ? byEmail : attempts;
         const boundary = rows.at(-limit);
         if (boundary) retryAfter = Math.max(retryAfter, Math.ceil((boundary.at + window - now) / 1000));
       }
@@ -78,18 +59,7 @@ async function readMessage(request) {
     if (size > maxBody) return {status: 413, error: 'This message is too large.'};
     chunks.push(chunk);
   }
-  let data;
-  try { data = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
-  catch { return {status: 400, error: 'This message could not be read.'}; }
-
-  const {user_name: name, user_email: email, message} = data ?? {};
-  if (![name, email, message].every(value => typeof value === 'string' && value.trim()) ||
-      name.length > 120 || /[\r\n\x00]/.test(name) ||
-      email.length > 254 || !/^[^\s@,;<>"\\\x00-\x1f\x7f]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i.test(email) ||
-      message.length > 4000 || message.includes('\x00')) {
-    return {status: 400, error: 'Check the name, reply email, and message.'};
-  }
-  return {params: {user_name: name.trim(), user_email: email, message: message.trim()}};
+  return validateMessage(Buffer.concat(chunks).toString('utf8'));
 }
 
 export function createContactHandler({config, db, fetchImpl = fetch, clock = Date.now} = {}) {
@@ -116,20 +86,7 @@ export function createContactHandler({config, db, fetchImpl = fetch, clock = Dat
     }
 
     try {
-      const result = await fetchImpl('https://api.emailjs.com/api/v1.0/email/send', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-          service_id: config.serviceId,
-          template_id: config.templateId,
-          user_id: config.publicKey,
-          accessToken: config.privateKey,
-          template_params: params
-        }),
-        signal: AbortSignal.timeout(10000)
-      });
-      if (result.body) await result.body.cancel();
-      if (result.ok) return json(response, 200, {sent: true});
+      if (await sendMessage(config, params, fetchImpl)) return json(response, 200, {sent: true});
     } catch {
       // Keep the reservation if the provider may have accepted the request.
     }
@@ -138,16 +95,9 @@ export function createContactHandler({config, db, fetchImpl = fetch, clock = Dat
 }
 
 export async function contactFromEnvironment(env, siteRoot) {
-  const config = {
-    serviceId: env.PORTFOLIO_EMAILJS_SERVICE_ID?.trim(),
-    templateId: env.PORTFOLIO_EMAILJS_TEMPLATE_ID?.trim(),
-    publicKey: env.PORTFOLIO_EMAILJS_PUBLIC_KEY?.trim(),
-    privateKey: env.PORTFOLIO_EMAILJS_PRIVATE_KEY?.trim(),
-    origin: env.PORTFOLIO_CONTACT_ORIGIN?.trim(),
-    trustProxy: env.PORTFOLIO_CONTACT_TRUST_PROXY === '1'
-  };
+  const config = {...emailConfig(env), trustProxy: env.PORTFOLIO_CONTACT_TRUST_PROXY === '1'};
   const path = env.PORTFOLIO_CONTACT_DB?.trim();
-  if (![config.serviceId, config.templateId, config.publicKey, config.privateKey, config.origin, path].every(Boolean)) {
+  if (!isConfigured(config) || !path) {
     return createContactHandler();
   }
   if (new URL(config.origin).origin !== config.origin || !/^https?:\/\//.test(config.origin)) {

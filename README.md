@@ -44,3 +44,15 @@ Set these variables in the server runtime environment. The browser receives only
 The database stores hashed connection identifiers and reply email addresses with timestamps. The form permits one send attempt per minute and three per rolling day for each connection or reply address. The site also permits at most one attempt every two seconds, ten per rolling day, and 150 per rolling 31 days. Failed attempts count because the provider may have processed them. Run the service as one instance on its persistent volume so all requests share the same counters. Leave `PORTFOLIO_CONTACT_TRUST_PROXY` unset unless the server is reachable only through a trusted reverse proxy that appends the actual client IP as the last value in `X-Forwarded-For`. If deployed behind such a proxy, set it to `1` for per-visitor connection limits.
 
 Run `node --test tools/contact.test.mjs` for server tests. With the preview running, `node review/contact-verify.mjs` tests the two choices and simulates delivery responses. Confirm inbox delivery with your own EmailJS account after deployment.
+
+## Cloudflare Workers
+
+The Worker serves `site/` as static assets and handles the GitHub and contact APIs. Run `node tools/build.mjs`, then use `npx wrangler@4 deploy --dry-run` to check the bundle or `npx wrangler@4 dev` for a local preview. The existing Node preview remains available. See the [Workers asset routing docs](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/).
+
+For direct sending, create a D1 database on the Workers Free plan and add a `d1_databases` entry in `wrangler.json` with `binding` set to `CONTACT_DB`, your `database_name` and `database_id`, and `migrations_dir` set to `cloudflare/migrations`. Apply the schema with `npx wrangler@4 d1 migrations apply CONTACT_DB --remote`. The Worker uses the same validation and quotas as the Node preview and stores its counters in D1. See [D1 setup](https://developers.cloudflare.com/d1/get-started/).
+
+Configure the EmailJS template described above. In the Worker settings, set the four `PORTFOLIO_EMAILJS_*` values and `PORTFOLIO_CONTACT_ORIGIN` to the exact deployed HTTPS origin. Set the private key as a Worker secret. The D1 binding replaces `PORTFOLIO_CONTACT_DB`, and Cloudflare supplies the connecting IP. Optionally add `GITHUB_TOKEN` as a Worker secret to raise the GitHub API limits. See [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+Deploy with `npx wrangler@4 deploy` once the desired account and settings are ready. Verify `GET /api/contact` returns `{ "available": true }` before testing live inbox delivery. Until the settings are present, visitors can still open or copy their email draft.
+
+Run `node --test cloudflare/contact.test.mjs tools/contact.test.mjs tools/github-oss.test.mjs` for local validation of both contact adapters and the GitHub contribution filtering.

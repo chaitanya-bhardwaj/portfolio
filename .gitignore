@@ -15,3 +15,8 @@ review/tooling/node_modules/
 # Local contact quota database
 *.sqlite
 *.sqlite-*
+
+# Wrangler local state and credentials
+.wrangler/
+.dev.vars
+.dev.vars.*
