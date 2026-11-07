@@ -205,3 +205,19 @@ html{scroll-padding-top:150px}.shell{width:min(1120px,calc(100% - 48px))}
 .contact-draft-actions button{margin:0;padding:6px 12px;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:8px}
 .contact-form button:disabled,.contact-draft-actions a[aria-disabled="true"]{cursor:default;opacity:.65}
 .contact-draft .form-note{margin-top:8px}
+
+/* Expanded previews retain a stable pointer target and fit the viewport. */
+.project-preview{right:auto;box-sizing:border-box;animation:none!important;overflow:auto;overscroll-behavior:contain;max-height:calc(100dvh - 130px);box-shadow:0 24px 65px #17232b30;transition:opacity .14s ease,transform .14s ease}
+.card.is-previewing{z-index:8}
+.card.is-previewing>.project-preview .preview-art{height:230px;margin:0 0 16px}
+.preview-art .specimen{transform:rotate(-3deg);left:3%;top:3%;width:94%;height:94%;transition:transform .21s ease}
+.preview-art .specimen:hover{transform:rotate(0)}
+@media(max-width:800px){.project-preview{max-height:calc(100dvh - 32px)}.card.is-previewing>.project-preview .preview-art{height:170px}}
+@media(prefers-reduced-motion:no-preference){
+ .identity{animation:identity-morph 9s ease-in-out infinite}
+ @keyframes identity-morph{
+  0%,100%{border-radius:44% 56% 52% 48% / 48% 43% 57% 52%;transform:translateY(0)}
+  50%{border-radius:57% 43% 44% 56% / 43% 57% 43% 57%;transform:translateY(-9px)}
+ }
+}
+@media(prefers-reduced-motion:reduce){.identity{animation:none}.preview-art .specimen{transition:none}}

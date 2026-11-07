@@ -27,6 +27,7 @@ if (gallery) {
     clearTimeout(hoverTimer);
     if (!active) return;
     const {card, toggle, preview} = active;
+    preview.getAnimations().forEach(animation => animation.cancel());
     active = undefined;
     if (restoreFocus) toggle.focus({preventScroll: true});
     toggle.setAttribute('aria-expanded', 'false');
@@ -51,12 +52,33 @@ if (gallery) {
         closePreview();
         active = {card, toggle, preview, interactive};
         clearTimeout(closing.get(preview)); closing.delete(preview); preview.classList.remove('is-closing'); preview.inert=false;
-        const rise = 0;
-        preview.style.setProperty('--rise', rise + 'px');
+        const bounds = card.getBoundingClientRect();
+        const wide = matchMedia('(min-width: 801px)').matches;
+        const width = Math.min(bounds.width * (wide ? 1.28 : 1), innerWidth - 32);
+        const left = Math.max(16, Math.min(bounds.left - (width - bounds.width) / 2, innerWidth - width - 16));
+        preview.style.width = width + 'px';
+        preview.style.left = left - bounds.left + 'px';
+        preview.style.top = wide ? '-24px' : '0';
+        preview.style.transformOrigin = ((bounds.left + bounds.width / 2 - left) / width * 100) + '% 24px';
         preview.hidden = false;
         toggle.setAttribute('aria-expanded', 'true');
         card.classList.add('is-previewing');
         gallery.classList.add('has-preview');
+        if (wide) {
+          const header = document.querySelector('.mast').getBoundingClientRect();
+          const minimumTop = Math.max(16, header.bottom + 12);
+          preview.style.maxHeight = Math.max(240, innerHeight - minimumTop - 16) + 'px';
+          preview.style.top = Math.max(minimumTop, Math.min(bounds.top - 24, innerHeight - preview.offsetHeight - 16)) - bounds.top + 'px';
+        } else {
+          preview.style.removeProperty('max-height');
+        }
+
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          preview.animate([
+            {opacity: .45, transform: 'translateY(16px) scale(' + (bounds.width / width) + ')'},
+            {opacity: 1, transform: 'translateY(0) scale(1)'}
+          ], {duration: 210, easing: 'cubic-bezier(.2,.8,.2,1)'});
+        }
       }
       if (interactive) {
         active.interactive = true;
@@ -65,18 +87,17 @@ if (gallery) {
       }
     }
 
-    const artwork = card.querySelector(':scope > .specimen');
-    artwork.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-    artwork.querySelector('figcaption')?.addEventListener('pointerenter', () => clearTimeout(hoverTimer));
-    artwork.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse' && !active?.interactive) {clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>openPreview(false),120);}
+    card.addEventListener('pointerenter', event => {
+      clearTimeout(closeTimer);
+      clearTimeout(hoverTimer);
+      if (event.pointerType === 'mouse' && matchMedia('(hover: hover) and (pointer: fine) and (min-width: 801px)').matches && !active?.interactive) openPreview(false);
     });
     card.addEventListener('pointerleave', () => {
       clearTimeout(hoverTimer);
       if (active?.card !== card || active.interactive) return;
       closeTimer = setTimeout(() => {
         if (!preview.contains(document.activeElement)) closePreview();
-      }, 200);
+      }, 80);
     });
     card.addEventListener('focusout', event => {
       if (active?.card === card && event.relatedTarget && !card.contains(event.relatedTarget)) closePreview();
@@ -94,6 +115,7 @@ if (gallery) {
     if (event.key === 'Escape' && active) closePreview(active.preview.contains(document.activeElement));
   });
   filters?.addEventListener('click', () => closePreview());
+  addEventListener('resize', () => closePreview());
 }
 
 const calendar = document.querySelector('[data-calendar]');
