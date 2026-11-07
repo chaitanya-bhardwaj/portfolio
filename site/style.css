@@ -199,3 +199,8 @@ html{scroll-padding-top:150px}.shell{width:min(1120px,calc(100% - 48px))}
 }
 
 @media(max-width:800px){.preview-art:has(.diagram){height:190px}}
+
+.contact-draft-actions{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:.85rem}
+.contact-draft-actions a,.contact-draft-actions button{display:inline-flex;align-items:center;min-height:44px}
+.contact-draft-actions button{margin:0;padding:6px 12px;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:8px}
+.contact-form button:disabled{cursor:wait}

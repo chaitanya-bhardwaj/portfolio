@@ -207,17 +207,111 @@ if(themeButton){
  themeButton.addEventListener('click',()=>{const dark=document.documentElement.dataset.theme!=='dark';apply(dark);try{localStorage.setItem('portfolio-theme',dark?'dark':'light');}catch{}});
 }
 
-const contactForm=document.querySelector('.contact-form');
-if(contactForm){contactForm.addEventListener('submit',event=>{
- event.preventDefault();if(!contactForm.reportValidity())return;
- const data=new FormData(contactForm);
- const subject='Portfolio enquiry from '+data.get('name');
- const body='Name: '+data.get('name')+'\nEmail: '+data.get('email')+'\n\n'+data.get('message');
- const url='mailto:chaitanya.2502051805@muj.manipal.edu?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
- const status=contactForm.querySelector('.form-status');status.replaceChildren();
- const link=document.createElement('a');link.href=url;link.textContent='Open prepared email';status.append('Your draft is ready. ',link);
- location.href=url;
-});}
+const contactForm = document.querySelector('.contact-form');
+if (contactForm) {
+  const {recipient, serviceId, templateId, publicKey} = contactForm.dataset;
+  const canSend = Boolean(serviceId && templateId && publicKey);
+  const fields = [...contactForm.querySelectorAll('input, textarea[name]')];
+  const submit = contactForm.querySelector('[type="submit"]');
+  const submitLabel = submit.querySelector('[data-contact-submit]');
+  const status = contactForm.querySelector('.form-status');
+  const draft = contactForm.querySelector('.contact-draft');
+  const openDraft = draft.querySelector('[data-open-draft]');
+  const manualDraft = draft.querySelector('[data-manual-draft]');
+  const draftText = manualDraft.querySelector('textarea');
+
+  function showDraft(subject, body) {
+    const href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r?\n/g, '\r\n'))}`;
+    // Mail apps differ in how much text they accept in a mailto URL.
+    openDraft.hidden = href.length > 1800;
+    if (openDraft.hidden) openDraft.removeAttribute('href');
+    else openDraft.href = href;
+    draftText.value = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
+    draft.hidden = false;
+    return openDraft.hidden;
+  }
+
+  draft.querySelector('[data-copy-draft]').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(draftText.value);
+      status.textContent = 'Draft copied. Paste it into your email app or webmail.';
+    } catch {
+      manualDraft.hidden = false;
+      draftText.focus();
+      draftText.select();
+      status.textContent = 'Select and copy the draft below.';
+    }
+  });
+
+  contactForm.addEventListener('input', event => {
+    if (!fields.includes(event.target)) return;
+    event.target.setCustomValidity('');
+    status.textContent = '';
+    draft.hidden = true;
+    manualDraft.hidden = true;
+  });
+
+  contactForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled || !contactForm.reportValidity()) return;
+
+    for (const field of fields) {
+      if (field.value.trim()) continue;
+      field.setCustomValidity(field.name === 'name' ? 'Enter your name.' : 'Enter a message.');
+      field.reportValidity();
+      return;
+    }
+
+    const data = new FormData(contactForm);
+    const name = data.get('name').trim();
+    const email = data.get('email').trim();
+    const message = data.get('message').trim();
+    const subject = `Portfolio enquiry from ${name}`;
+    const body = `Name: ${name}\nEmail: ${email}\n\n${message}`;
+    draft.hidden = true;
+    manualDraft.hidden = true;
+
+    if (!canSend) {
+      const longDraft = showDraft(subject, body);
+      status.textContent = longDraft ? 'Your message is long. Copy the draft to keep the full text.' : 'Draft ready. Open it in your email app or copy it.';
+      return;
+    }
+
+    submit.disabled = true;
+    fields.forEach(field => { field.readOnly = true; });
+    submitLabel.textContent = 'Sending…';
+    status.textContent = 'Sending your message…';
+    try {
+      const response = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          service_id: serviceId,
+          template_id: templateId,
+          user_id: publicKey,
+          template_params: {user_name: name, user_email: email, message}
+        }),
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw new Error('Email provider returned an error.');
+      contactForm.reset();
+      status.textContent = 'Message sent. Thanks for reaching out.';
+    } catch {
+      showDraft(subject, body);
+      status.textContent = 'Couldn’t confirm delivery. Your message is still here, and you can copy it or try again.';
+    } finally {
+      submit.disabled = false;
+      fields.forEach(field => { field.readOnly = false; });
+      submitLabel.textContent = 'Send message';
+    }
+  });
+
+  if (canSend) {
+    submitLabel.textContent = 'Send message';
+    contactForm.querySelector('.form-note').textContent = 'Your message is sent from this page using EmailJS.';
+  }
+  contactForm.hidden = false;
+}
 const navLinks=[...document.querySelectorAll('.mast nav a')];
 function updateNav(){const hash=location.hash||'#top';for(const link of navLinks){if(new URL(link.href).hash===hash)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');}}
 addEventListener('hashchange',updateNav);updateNav();
