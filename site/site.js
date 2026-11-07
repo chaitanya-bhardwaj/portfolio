@@ -65,7 +65,10 @@ if (gallery) {
       }
     }
 
-    card.querySelector(':scope > .specimen').addEventListener('pointerenter', event => {
+    const artwork = card.querySelector(':scope > .specimen');
+    artwork.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
+    artwork.querySelector('figcaption')?.addEventListener('pointerenter', () => clearTimeout(hoverTimer));
+    artwork.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse' && !active?.interactive) {clearTimeout(hoverTimer);hoverTimer=setTimeout(()=>openPreview(false),120);}
     });
     card.addEventListener('pointerleave', () => {
@@ -113,6 +116,11 @@ if (calendar) {
    const today=new Date().toISOString().slice(0,10);
    days=days.filter(day=>day.date<=today);
    if(select.value)days=days.filter(day=>day.date.startsWith(select.value));
+   else {
+    const cutoff=new Date(today+'T00:00:00Z');
+    cutoff.setUTCFullYear(cutoff.getUTCFullYear()-1);
+    days=days.filter(day=>day.date>=cutoff.toISOString().slice(0,10));
+   }
    const first=new Date(days[0].date);const last=new Date(days.at(-1).date);
    const start=first.getTime()-first.getUTCDay()*86400000;
    const weeks=Math.floor((last-start)/604800000)+1;

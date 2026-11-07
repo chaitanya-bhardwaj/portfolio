@@ -115,7 +115,7 @@ h3{font-size:clamp(1.38rem,2.3vw,2rem)}
 body:has(.has-preview) .intro,
 body:has(.has-preview) #work ~ .section,
 .has-preview .card:not(.is-previewing),
-#work:has(.has-preview) .section-head{filter:blur(4px);opacity:.48}
+#work:has(.has-preview) .section-head{filter:none;opacity:1}
 .calendar-plot{margin-block:12px}
 .calendar-days{display:grid;grid-template-columns:repeat(var(--weeks),minmax(0,1fr));grid-template-rows:repeat(7,auto);gap:2px}
 .calendar-days span{aspect-ratio:1;border-radius:2px;background:#e7ebee}
