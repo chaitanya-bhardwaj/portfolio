@@ -99,3 +99,23 @@ test('the Worker applies site-wide quota to unrelated identities', async t => {
   app.advance(31 * day);
   assert.equal((await submit(150)).status, 200);
 });
+
+test('the contact form accepts configured aliases only on their own host', async t => {
+  const app = setup(t);
+  const pages = 'https://portfolio.pages.dev';
+  const alias = 'https://portfolio.is-a.dev';
+  app.env.PORTFOLIO_CONTACT_ADDITIONAL_ORIGINS = pages + ', ' + alias;
+
+  function submit(host, source) {
+    return handleContact(new Request(host + '/api/contact', {
+      method: 'POST',
+      headers: {'Origin': source, 'Content-Type': 'application/json'},
+      body: '{}'
+    }), app.env);
+  }
+
+  assert.equal((await submit(pages, pages)).status, 400);
+  assert.equal((await submit(alias, alias)).status, 400);
+  assert.equal((await submit(origin, pages)).status, 403);
+  assert.equal((await submit('https://unlisted.example', 'https://unlisted.example')).status, 403);
+});

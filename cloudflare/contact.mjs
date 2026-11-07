@@ -55,7 +55,9 @@ export async function handleContact(request, env, {fetchImpl = fetch, clock = Da
   if (request.method === 'GET') return json({available});
   if (request.method !== 'POST') return json({error: 'Method not allowed.'}, 405, {Allow: 'GET, POST'});
   if (!available) return json({error: 'Sending from this site is currently unavailable.'}, 503);
-  if (request.headers.get('Origin') !== config.origin) return json({error: 'Use the portfolio contact form to send this message.'}, 403);
+  const origin = request.headers.get('Origin');
+  const additionalOrigins = env.PORTFOLIO_CONTACT_ADDITIONAL_ORIGINS?.split(',').map(value => value.trim()) ?? [];
+  if (origin !== new URL(request.url).origin || (origin !== config.origin && !additionalOrigins.includes(origin))) return json({error: 'Use the portfolio contact form to send this message.'}, 403);
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('Content-Type') || '')) {
     return json({error: 'Send the message as JSON.'}, 415);
   }
