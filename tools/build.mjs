@@ -36,8 +36,9 @@ function card(project) {
     <div class="card-actions"><a class="case-link" href="${url}">Read case study ${arrow}</a><button class="preview-toggle" type="button" aria-label="Preview ${project.name}" aria-controls="${preview}" aria-expanded="false" hidden>Preview</button></div>
     <div class="project-preview" id="${preview}" hidden>
       <button class="preview-close" type="button" aria-label="Close preview">×</button>
-      <div class="preview-art">${visual(project)}</div>
-      <div class="preview-copy">${label(project.kind)}<h3>${project.name}</h3><p class="preview-role">${detail.role}</p><ul class="preview-points">${detail.points.map(point=>`<li>${point}</li>`).join('')}</ul><div class="tech-tags">${project.stack.split(' · ').map(tag=>`<span>${tag}</span>`).join('')}</div><p class="preview-evidence">${detail.evidence}</p>${project.id === 'oracle-bot' ? stars : ''}<div class="preview-actions"><a class="resume" href="${url}">Read case study ${arrow}</a>${project.links.length?`<a href="${project.links[0][0]}">${project.links[0][1]} ${arrow}</a>`:''}</div></div>
+      <div class="preview-body" tabindex="0" role="region" aria-label="Preview details"><div class="preview-art">${visual(project)}</div>
+      <div class="preview-copy">${label(project.kind)}<h3>${project.name}</h3><p class="preview-role">${detail.role}</p><ul class="preview-points">${detail.points.map(point=>`<li>${point}</li>`).join('')}</ul><div class="tech-tags">${project.stack.split(' · ').map(tag=>`<span>${tag}</span>`).join('')}</div><p class="preview-evidence">${detail.evidence}</p>${project.id === 'oracle-bot' ? stars : ''}</div></div>
+      <div class="preview-actions"><a class="resume" href="${url}">Read case study ${arrow}</a>${project.links.length?`<a href="${project.links[0][0]}">${project.links[0][1]} ${arrow}</a>`:''}</div>
     </div></article>`;
 }
 function document(title, body, home = false) {
@@ -145,7 +146,7 @@ function renderSkillGroup([name, skills]) {
 }
 
 const home = `
-<section class="intro" aria-labelledby="title"><div class="hero-main">${label('Software engineering · AI tooling')}<h1 id="title">Chaitanya Bhardwaj<span>.</span></h1><p class="hero-role">Coding agents. Browser automation.<br>Software that connects the pieces.</p><p class="hero-description">I build agent workflows and web apps, and contribute to open-source compilers and developer tools.</p><div class="hero-actions"><a class="resume" href="#work">Explore work ↓</a><a href="#contact">Get in touch ↗</a><a href="${github}">GitHub ↗</a></div></div><div class="identity" aria-label="CB monogram"><span>CB<span class="identity-dot">.</span></span><p>CHAITANYA BHARDWAJ<br>DEVELOPER / BUILDER</p></div></section>
+<section class="intro" aria-labelledby="title"><div class="hero-main">${label('Software engineering · AI tooling')}<h1 id="title">Chaitanya Bhardwaj<span>.</span></h1><p class="hero-role">I build coding agents, browser automation tools, and web apps.</p><div class="hero-actions"><a class="resume" href="#work">Explore work ↓</a>${resume}<a href="#contact">Get in touch ↗</a><a href="${github}">GitHub ↗</a></div></div><div class="identity" aria-label="CB monogram"><span>CB<span class="identity-dot">.</span></span><p>CHAITANYA BHARDWAJ<br>DEVELOPER / BUILDER</p></div></section>
 <section id="work" class="section"><div class="section-head"><div><h2>Selected work</h2></div>
 <div class="filters" aria-label="Filter projects" role="group" hidden>${[['all','All'],['agents','Agent tooling'],['web','Web'],['automation','Automation']].map(([id,name])=>`<button type="button" data-filter="${id}" aria-pressed="${id==='all'}">${name}</button>`).join('')}</div></div>
 <p class="visually-hidden" data-filter-status role="status"></p>

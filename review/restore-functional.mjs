@@ -40,7 +40,7 @@ try{
  assert.equal(await page.getByRole('link',{name:'LeetCode',exact:true}).getAttribute('href'),'https://leetcode.com/u/CZoV7jWXRY/');
  assert.equal(await page.getByRole('link',{name:'Codeforces',exact:true}).getAttribute('href'),'https://codeforces.com/profile/Chaitanya97');
  assert.equal(await page.locator('.contributions').textContent().then(s=>s.toLowerCase().includes('cortex')),false);report.checks.push('Annotated removals, qualified OSS and coding profile URLs');
- const downloadPromise=page.waitForEvent('download');await page.locator('[data-resume]').click();const download=await downloadPromise;
+ const downloadPromise=page.waitForEvent('download');await page.locator('.hero-actions [data-resume]').click();const download=await downloadPromise;
  assert.equal(download.suggestedFilename(),'Chaitanya Bhardwaj Resume.docx');assert((await readFile(await download.path())).equals(await readFile('resume/current.docx')));report.checks.push('Actual Word download byte-for-byte matches approved resume');
  await page.getByRole('button',{name:'Prepare email',exact:true}).click();assert.equal(await page.evaluate(()=>document.activeElement.id),'sender-name');
  await page.locator('#sender-name').fill('Review');await page.locator('#sender-email').fill('not-an-email');await page.locator('#sender-message').fill('Test');assert.equal(await page.locator('#sender-email').evaluate(el=>el.validity.valid),false);report.checks.push('Contact required fields and email validation; no message sent');
