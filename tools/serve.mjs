@@ -22,6 +22,11 @@ createServer(async (request, response) => {
   try {
     const requestUrl = new URL(request.url, 'http://localhost');
     const pathname = decodeURIComponent(requestUrl.pathname);
+    if (/^\/cortex(?:\/|\.html)?$/.test(pathname)) {
+      response.writeHead(301, {Location: '/setu' + requestUrl.search});
+      response.end();
+      return;
+    }
     if (pathname === '/api/contact') {
       await contact(request, response);
       return;

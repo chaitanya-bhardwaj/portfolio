@@ -15,7 +15,7 @@ const icon = name => `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="
 const highlights = {
  duet: {role:'Designed and built the coordinator', points:['Bounded investigations with a separate review step','Atomic JSON checkpoints for restart recovery','Predefined checks keep handoffs reproducible'], evidence:'Tested on Linux; native Windows remains unverified.'},
  summitsphere:{role:'Solo full-stack development',points:['Location, difficulty and duration search','Route maps, weather and booking flow','Admin review before community treks go public'],evidence:'Try the live demo. Allow ~20 seconds for the backend.'},
- cortex:{role:'Rust runtime contributor',points:['Agent lifecycle and capability registration','Task routing with bounded inboxes','External MCP tools in the native registry'],evidence:'Explore the runtime code and architecture.'},
+ setu:{role:'Built the student résumé import',points:['Extracts skill suggestions from PDFs with Groq','Matches suggestions to the platform’s skill catalog','Lets students review levels before saving'],evidence:'The demo’s skills screen loads. Its hosted parser returned an error during review.'},
  'oracle-bot':{role:'Built and packaged the Windows utility',points:['Ships with Python, Playwright and Chromium bundled','Retries slow pages and skips completed sections','Keeps the browser open during API quota pauses'],evidence:'Packaged app passed its offline self-test.'}
 };
 function visual(project, full = false) {

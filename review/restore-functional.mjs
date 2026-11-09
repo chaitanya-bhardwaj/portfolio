@@ -9,7 +9,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:1000}});page.on('pageerror',e=>report.errors.push(e.message));
  for(const width of [360,390,768,1024,1440]){
   await page.setViewportSize({width,height:1000});
-  for(const route of ['/','/duet','/summitsphere','/cortex','/oracle-bot']){
+  for(const route of ['/','/duet','/summitsphere','/setu','/oracle-bot']){
    assert.equal((await page.goto(base+route)).status(),200);
    await page.evaluate(()=>document.fonts.ready);
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,route+' overflow at '+width);
@@ -18,7 +18,7 @@ try{
   report.widths.push(width);
  }
  await page.goto(base);await page.evaluate(()=>document.fonts.ready);
- for(const name of ['Duet','SummitSphere','Cortex','Oracle Bot']){
+ for(const name of ['Duet','SummitSphere','Setu','Oracle Bot']){
   const toggle=page.getByRole('button',{name:'Preview '+name,exact:true});await toggle.focus();await page.keyboard.press('Enter');
   await page.waitForTimeout(320);assert.equal(await page.locator('.project-preview:visible').count(),1);
   assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('preview-close')),true);
@@ -31,7 +31,7 @@ try{
  await page.mouse.move(1,1);await page.waitForTimeout(440);assert.equal(await page.locator('.is-previewing').count(),0);
  report.checks.push('Mouse preview opening and animated dismissal');
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Preview Duet',exact:true}).focus();await page.keyboard.press('Enter');await page.keyboard.press('Escape');assert.equal(await page.locator('.project-preview:visible').count(),0);report.checks.push('Reduced motion preview dismissal');
- await page.getByRole('button',{name:'Web',exact:true}).click();assert.equal(await page.locator('.card:visible').count(),1);await page.getByRole('button',{name:'All',exact:true}).click();assert.equal(await page.locator('.card:visible').count(),4);report.checks.push('Project filters');
+ await page.getByRole('button',{name:'Web',exact:true}).click();assert.equal(await page.locator('.card:visible').count(),2);await page.getByRole('button',{name:'All',exact:true}).click();assert.equal(await page.locator('.card:visible').count(),4);report.checks.push('Project filters');
  await page.locator('#calendar-year').selectOption('2025');await page.waitForFunction(()=>document.querySelector('[data-calendar-status]').textContent.includes('in 2025'));
  await page.locator('#calendar-year').selectOption('');await page.waitForFunction(()=>document.querySelector('[data-calendar-status]').textContent.includes('last 12 months'));report.checks.push('Both contribution year selections');
  await page.waitForFunction(()=>document.querySelector('[data-stat="merged"]').textContent!=='—');report.oss=await page.locator('[data-stat="merged"]').textContent();

@@ -8,7 +8,7 @@ const report={routes:[],previews:0,axe:[]};await mkdir('review/mobile/after',{re
 try{
  for(const [width,height] of [[320,740],[360,740],[375,812],[390,844],[414,896],[430,932],[600,900],[768,1024],[740,360]]){
   const p=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  for(const route of ['/','/duet','/summitsphere','/cortex','/oracle-bot']){
+  for(const route of ['/','/duet','/summitsphere','/setu','/oracle-bot']){
    assert.equal((await p.goto('http://127.0.0.1:8771'+route)).status(),200);await p.evaluate(()=>document.fonts.ready);
    for(const img of await p.locator('img:visible').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(e=>e.decode())}
    const problems=await p.evaluate(()=>{
@@ -21,7 +21,7 @@ try{
    if([320,390].includes(width)){await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:`review/mobile/after/${route==='/'?'home':route.slice(1)}-${width}.png`,fullPage:true})}
   }
   await p.goto('http://127.0.0.1:8771/');
-  for(const name of ['Duet','SummitSphere','Cortex','Oracle Bot']){
+  for(const name of ['Duet','SummitSphere','Setu','Oracle Bot']){
    await p.getByRole('button',{name:'Preview '+name,exact:true}).tap();const panel=p.locator('.project-preview:visible');assert.equal(await panel.evaluate(e=>e.scrollWidth>e.clientWidth),false);
    const action=panel.locator('.preview-actions a').last();await action.scrollIntoViewIfNeeded();assert.equal(await action.evaluate(e=>{const a=e.getBoundingClientRect(),r=e.closest('.project-preview').getBoundingClientRect();return a.top>=r.top&&a.bottom<=r.bottom+1}),true,'last action reachable');
    await panel.locator('.preview-close').tap();assert.equal(await panel.count(),0);report.previews++;

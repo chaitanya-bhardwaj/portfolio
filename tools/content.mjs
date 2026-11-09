@@ -1,4 +1,5 @@
 const profile = 'https://github.com/chaitanya-bhardwaj';
+const setuSource = 'https://github.com/sharmadivya02-creator/Setu_IIC';
 export const projects = [
   {
     id: 'duet', name: 'Duet', category: 'agents', kind: 'Agent tooling', stack: 'Python · CLI orchestration',
@@ -26,15 +27,16 @@ export const projects = [
     steps: [['Find', 'Search by name or filter by location, difficulty and duration.'], ['Inspect', 'Look at the trek’s route and weather before starting a booking.'], ['Submit', 'Community listings enter the moderation queue before going public.']]
   },
   {
-    id: 'cortex', name: 'Cortex', category: 'agents', kind: 'Rust contribution', stack: 'Rust · MCP',
-    summary: 'I contributed to a terminal coding agent’s lifecycle, task routing, and tool discovery.',
-    image: ['cortex-tui.webp', 1024, 683, 'Cortex terminal welcome screen and command suggestions', 'Upstream terminal screenshot'],
-    links: [[profile + '/cortex', 'Project source'], ['https://github.com/x1-xh/cortex/pull/36/files', 'Cancellation patch']],
+    id: 'setu', name: 'Setu', category: 'web', kind: 'Skill mapping & placement', stack: 'React · FastAPI · Groq',
+    summary: 'I built the PDF résumé import for Setu, a team project that matches student skills to job openings.',
+    image: ['setu-skills.webp', 1024, 600, 'Setu student skills screen with PDF upload, sample résumé and selected skills', 'Live demo · Student skills'],
+    links: [['https://setu-iic.vercel.app/', 'Open demo'], [setuSource, 'Team repository'], [setuSource + '/commit/cc4c9c8da5bd7d3255e12ddc219843afe4bef1a1', 'My résumé import commit']],
     notes: [
-      ['Making shell commands cancellable', 'Cancelling an agent used to leave Cortex waiting for its shell command to finish. I changed the shell tool to check for cancellation while it waits, then stop the whole process tree. The regression test leaves a background process holding the shell’s output pipes open and checks that cancellation still returns within two seconds. The pull request passed CI.'],
-      ['Where it fits', 'The Rust runtime owns the execution loop and tool registry. The terminal is the user interface for the coding agent. External MCP tools are adapted into the registry so calls go through the runtime’s existing validation and error handling.']
+      ['What I built', 'Students originally selected skills one by one. I added a PDF import, from the FastAPI upload endpoint to the React review screen. Groq suggests skills and proficiency levels from the résumé text.'],
+      ['Why review comes first', 'The server matches suggestions against Setu’s existing skill catalog, drops duplicates and keeps levels between 1 and 5. Students can adjust the suggested levels and apply the results to a draft before saving their profile.'],
+      ['Try the student demo', 'Choose Student on the sign-in screen, then open My skills. The demo includes a sample résumé. The skills screen loaded during review, but the hosted parser returned an error when I tried the sample.']
     ],
-    steps: [['Register', 'The runtime tracks agent lifecycle and matches agents by capability.'], ['Route', 'Work is routed to a recipient’s bounded inbox. A full queue is a condition the sender must handle.'], ['Discover', 'The MCP client adapts external tools into the native tool registry.']]
+    steps: [['Upload', 'Choose a PDF with selectable text or use the bundled sample.'], ['Match', 'Extract skills with Groq and map the suggestions to entries in Setu’s catalog.'], ['Review', 'Adjust suggested levels and apply the results to a draft before saving.']]
   },
   {
     id: 'oracle-bot', name: 'Oracle Bot', category: 'automation', kind: 'Browser automation', stack: 'Python · Playwright · Groq',
