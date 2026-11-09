@@ -165,7 +165,7 @@ html{scroll-padding-top:150px}.shell{width:min(1120px,calc(100% - 48px))}
 
 /* Scoped review fixes; preserve the approved 478cf4c visual system. */
 .brand span{color:var(--accent);margin-left:1px}.skills-grid li::before{content:none}.about-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.grid{grid-auto-rows:1fr}.card{display:flex;flex-direction:column;min-width:0}.card>.specimen{flex:none}.card-copy{flex:1;display:flex;flex-direction:column}.card-copy>p:not(.label){min-height:0}.card-meta{height:44px;margin-top:8px;flex:none}.card-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 24px 22px}.card-actions .preview-toggle{margin:0;padding:0 14px}.case-link{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:500}.card h3{min-height:44px}.specimen figcaption a{color:white;text-decoration:none}.specimen figcaption a:focus-visible{outline-color:white}.specimen.photo{grid-template-rows:minmax(0,1fr)}.specimen.photo img{min-height:0;object-fit:contain}
+.grid{grid-auto-rows:1fr}.card{display:flex;flex-direction:column;min-width:0}.card>.specimen{flex:none}.card-copy{flex:1;display:flex;flex-direction:column}.card-copy>p:not(.label){min-height:0}.card-meta{height:44px;margin-top:8px;flex:none}.card-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 24px 22px}.card-actions .preview-toggle{margin:0;padding:0 14px}.case-link{min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:500}.card h3{min-height:44px}.specimen figcaption a{margin-inline-start:.4em;color:white;text-underline-offset:2px}.specimen figcaption a:focus-visible{outline-color:white}.specimen.photo{grid-template-rows:minmax(0,1fr)}.specimen.photo img{min-height:0;object-fit:contain}
 .project-preview{min-height:0;max-height:calc(100dvh - 160px);scrollbar-gutter:stable;transform-origin:center top}.project-preview.is-closing{pointer-events:none;animation:none;opacity:0;transform:translateY(6px) scale(.985)}.preview-art .diagram ol{gap:5px;padding:0 6px 24px}.preview-art .diagram li{padding:5px 8px;font-size:.75rem;line-height:1.4}.preview-art .specimen.photo img{object-fit:contain}
 @media(prefers-reduced-motion:no-preference){.project-preview{transition:opacity .18s ease,transform .18s ease;animation:project-reveal .26s cubic-bezier(.16,1,.3,1) both}.preview-art{animation:none}.card,.intro,#work~.section,#work .section-head{transition:filter .2s ease,opacity .2s ease}@keyframes project-reveal{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}
 @media(prefers-reduced-motion:reduce){.project-preview,.preview-art,.card{animation:none!important;transition:none!important}}
@@ -188,6 +188,9 @@ html{scroll-padding-top:150px}.shell{width:min(1120px,calc(100% - 48px))}
  .preview-art:has(.photo){height:190px}
  .contact-form input,.contact-form textarea,.calendar-controls select{font-size:16px}
  .calendar-controls>div{flex-wrap:wrap}
+ .calendar-controls select,.calendar-controls .resume{min-height:44px}
+ .github-actions{display:grid;width:100%}
+ .github-actions a{justify-content:center}
  .contact-cards article{grid-template-rows:30px auto minmax(50px,1fr) 44px}
 }
 @media(max-height:450px) and (max-width:800px){.preview-art{height:120px}.project-preview{scroll-padding-top:52px}}

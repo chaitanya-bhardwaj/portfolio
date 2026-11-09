@@ -22,7 +22,10 @@ const highlights = {
 function visual(project, full = false) {
   if (!project.image) return `<figure class="specimen diagram" data-palette="${project.category}"><ol>${project.visual.map(step => `<li>${step}</li>`).join('')}</ol><figcaption>Workflow diagram</figcaption></figure>`;
   const [file,width,height,alt,caption] = project.image;
-  return `<figure class="specimen photo${full ? ' full' : ''}"><img loading="lazy" src="assets/${file}" width="${width}" height="${height}" alt="${alt}" decoding="async"><figcaption><a href="assets/${file}" target="_blank" rel="noopener">${caption} · Full size ↗</a></figcaption></figure>`;
+  const imageCaption = full
+    ? `${caption} <a href="assets/${file}" target="_blank" rel="noopener">View image ${arrow}</a>`
+    : caption;
+  return `<figure class="specimen photo${full ? ' full' : ''}"><img loading="lazy" src="assets/${file}" width="${width}" height="${height}" alt="${alt}" decoding="async"><figcaption>${imageCaption}</figcaption></figure>`;
 }
 function card(project) {
   const detail = highlights[project.id];
