@@ -148,6 +148,7 @@ const calendar = document.querySelector('[data-calendar]');
 if (calendar) {
  const status=calendar.querySelector('[data-calendar-status]');
  const plot=calendar.querySelector('.calendar-plot');
+ const calendarScroll=calendar.querySelector('.calendar-scroll');
  const select=calendar.querySelector('select');
  const stat=(key,value)=>{document.querySelector(`[data-stat="${key}"]`).textContent=value;};
  let generation=0;
@@ -187,7 +188,9 @@ if (calendar) {
    const legend=document.createElement('div');legend.className='calendar-legend';legend.innerHTML='Less <i></i><i></i><i></i><i></i><i></i> More';
    const foot=document.createElement('div');foot.className='calendar-caption';
    const summary=document.createElement('span');summary.textContent=status.textContent;foot.append(summary,legend);
-   plot.replaceChildren(months,grid,foot);plot.hidden=false;
+   plot.replaceChildren(months,grid,foot);
+   plot.hidden=false;
+   calendarScroll.scrollTo({left:calendarScroll.scrollWidth,behavior:'instant'});
   }catch{if(current===generation)status.textContent='GitHub is temporarily unavailable. Use View on GitHub for current activity.';}
  }
  select.addEventListener('change',loadCalendar);loadCalendar();

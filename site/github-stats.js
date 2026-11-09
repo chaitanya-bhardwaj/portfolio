@@ -1,10 +1,8 @@
 import {collectMerged} from './github-merged.js';
 
 const list = document.querySelector('[data-oss-list]');
-const profileStatus = document.querySelector('.stats-status');
 const ossStatus = document.querySelector('.oss-status');
 const refreshAfter = 60 * 60 * 1000;
-const date = value => new Intl.DateTimeFormat('en', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(value));
 
 async function github(path) {
   const response = await fetch('https://api.github.com/' + path, {
@@ -27,7 +25,6 @@ function setStat(name, value) {
 
 function showProfile(data) {
   setStat('repos', data.repos);
-  profileStatus.textContent = 'Public repositories checked ' + date(data.updatedAt) + '.';
 }
 
 function showOss(data) {
@@ -44,8 +41,9 @@ function showOss(data) {
   list.replaceChildren(...rows);
   list.hidden = rows.length === 0;
   setStat('merged', data.merged);
-  ossStatus.textContent = (rows.length ? rows.length + ' upstream repositories' : 'No qualifying merged PRs found') +
-    ' · Checked ' + date(data.updatedAt) + '.';
+  const count = rows.length;
+  ossStatus.textContent = count === 0 ? 'No qualifying merged PRs found.' :
+    count + (count === 1 ? ' upstream repository' : ' upstream repositories');
 }
 
 async function refresh(key, load, valid, show) {

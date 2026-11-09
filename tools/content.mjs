@@ -29,22 +29,22 @@ export const projects = [
     id: 'cortex', name: 'Cortex', category: 'agents', kind: 'Rust contribution', stack: 'Rust · MCP',
     summary: 'I contributed to a terminal coding agent’s lifecycle, task routing, and tool discovery.',
     image: ['cortex-tui.webp', 1024, 683, 'Cortex terminal welcome screen and command suggestions', 'Upstream terminal screenshot'],
-    links: [[profile + '/cortex', 'Project source']],
+    links: [[profile + '/cortex', 'Project source'], ['https://github.com/x1-xh/cortex/pull/36/files', 'Cancellation patch']],
     notes: [
-      ['What I contributed', 'I worked on agent lifecycle management, task routing between agents, and MCP tool discovery.'],
+      ['Making shell commands cancellable', 'Cancelling an agent used to leave Cortex waiting for its shell command to finish. I changed the shell tool to check for cancellation while it waits, then stop the whole process tree. The regression test leaves a background process holding the shell’s output pipes open and checks that cancellation still returns within two seconds. The pull request passed CI.'],
       ['Where it fits', 'The Rust runtime owns the execution loop and tool registry. The terminal is the user interface for the coding agent. External MCP tools are adapted into the registry so calls go through the runtime’s existing validation and error handling.']
     ],
     steps: [['Register', 'The runtime tracks agent lifecycle and matches agents by capability.'], ['Route', 'Work is routed to a recipient’s bounded inbox. A full queue is a condition the sender must handle.'], ['Discover', 'The MCP client adapts external tools into the native tool registry.']]
   },
   {
     id: 'oracle-bot', name: 'Oracle Bot', category: 'automation', kind: 'Browser automation', stack: 'Python · Playwright · Groq',
-    summary: 'A desktop utility that opens Oracle Academy courses and resumes from saved progress.',
+    summary: 'I packaged a Windows app for Oracle Academy that can resume after interruptions. It uses Groq to answer quizzes and exams.',
     image: ['oracle-desktop.png', 1052, 815, 'Oracle Bot desktop window with start, continue, API key and progress controls', 'Actual Windows desktop interface'],
-    links: [[profile + '/oracle-bot', 'Source'], [profile + '/oracle-bot/releases', 'Windows release']],
+    links: [[profile + '/oracle-bot', 'Source'], [profile + '/oracle-bot/releases/tag/v1.0.0', 'Windows release']],
     notes: [
-      ['What I built', 'I packaged Python, Playwright and Chromium together for Windows. Playwright handles course navigation and reads progress from Oracle. The project uses Groq to answer choice-based quizzes and exams.'],
-      ['How recovery works', 'The utility skips completed sections and can resume an interrupted assessment. If a Groq key hits its quota, it pauses for a replacement and verifies it before continuing.'],
-      ['What was checked', 'The Windows package passed offline window, browser, engine and worker checks. The complete Oracle workflow on Windows is still unverified.']
+      ['Packaging for Windows', 'I shipped Python, Playwright and Chromium in a ZIP with a desktop launcher. After extraction, the app can start without a separate Python or browser install.'],
+      ['Recovering an interrupted run', 'Playwright reads saved progress from Oracle and skips completed sections. Slow pages get a limited number of retries. If Groq runs out of quota, the app keeps the browser open, verifies a replacement key and resumes from the pause.'],
+      ['What I checked', 'The Windows package passed its offline self-test, and the retry and recovery tests passed. The release still needs an end-to-end run on Windows with real Oracle courses.']
     ],
     steps: [['Open', 'Launch the browser and open the enrolled courses.'], ['Read', 'Read Oracle’s progress indicators and skip completed sections.'], ['Resume', 'Pick up unfinished work and pause if the API quota is exhausted.']]
   }
