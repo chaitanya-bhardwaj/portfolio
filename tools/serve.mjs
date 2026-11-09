@@ -1,4 +1,3 @@
-import {readCalendar} from './github-calendar.mjs';
 import {contactFromEnvironment} from './contact.mjs';
 import {mergedContributions} from './github-oss.mjs';
 import { createServer } from 'node:http';
@@ -15,7 +14,6 @@ const mime = {
   '.bin': 'application/octet-stream', '.json': 'application/json'
 };
 
-const calendarCache = new Map();
 let profileCache;
 
 createServer(async (request, response) => {
@@ -29,26 +27,6 @@ createServer(async (request, response) => {
     }
     if (pathname === '/api/contact') {
       await contact(request, response);
-      return;
-    }
-    if (pathname === '/api/github-contributions') {
-      try {
-        const year = requestUrl.searchParams.get('year') || '';
-        if (year && (!/^20\d{2}$/.test(year) || Number(year) < 2020 || Number(year) > new Date().getFullYear())) {
-          response.writeHead(400); response.end('Invalid year'); return;
-        }
-        let cached = calendarCache.get(year);
-        if (!cached || Date.now() > cached.expires) {
-          cached = {expires:Date.now()+600000,promise:readCalendar(year).catch(error=>{calendarCache.delete(year);throw error;})};
-          calendarCache.set(year,cached);
-        }
-        const days = await cached.promise;
-        response.writeHead(200, { 'Content-Type': mime['.json'], 'Cache-Control': 'no-store' });
-        response.end(JSON.stringify(days));
-      } catch {
-        response.writeHead(502);
-        response.end('GitHub calendar unavailable');
-      }
       return;
     }
     if (pathname === '/api/github-oss') {
