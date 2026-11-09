@@ -144,6 +144,58 @@ if (gallery) {
   addEventListener('resize', () => { cancelHover(); closePreview(); });
 }
 
+const calendar = document.querySelector('[data-calendar]');
+if (calendar) {
+ const status=calendar.querySelector('[data-calendar-status]');
+ const plot=calendar.querySelector('.calendar-plot');
+ const calendarScroll=calendar.querySelector('.calendar-scroll');
+ const select=calendar.querySelector('select');
+ const stat=(key,value)=>{document.querySelector(`[data-stat="${key}"]`).textContent=value;};
+ let generation=0;
+ async function loadCalendar(){
+  const current=++generation;
+  plot.hidden=true; status.textContent='Loading from GitHub…';
+  stat('contributions','—');stat('days','—');
+  try{
+   const response=await fetch('/api/github-contributions'+(select.value?'?year='+select.value:''),{signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw new Error('Unavailable');
+   let days=await response.json();
+   if(current!==generation)return;
+   if(!Array.isArray(days)||days.length<300)throw new Error('Incomplete');
+   const today=new Date().toISOString().slice(0,10);
+   days=days.filter(day=>day.date<=today);
+   if(select.value)days=days.filter(day=>day.date.startsWith(select.value));
+   else {
+    const cutoff=new Date(today+'T00:00:00Z');
+    cutoff.setUTCFullYear(cutoff.getUTCFullYear()-1);
+    days=days.filter(day=>day.date>=cutoff.toISOString().slice(0,10));
+   }
+   const first=new Date(days[0].date);const last=new Date(days.at(-1).date);
+   const start=first.getTime()-first.getUTCDay()*86400000;
+   const weeks=Math.floor((last-start)/604800000)+1;
+   const grid=document.createElement('div');grid.className='calendar-days';grid.style.setProperty('--weeks',weeks);grid.setAttribute('aria-hidden','true');
+   const months=document.createElement('div');months.className='calendar-months';months.style.setProperty('--weeks',weeks);months.setAttribute('aria-hidden','true');
+   let previousMonth=-1;let previousColumn=-3;
+   for(const day of days){
+    const date=new Date(day.date);const column=Math.floor((date-start)/604800000)+1;
+    const cell=document.createElement('span');cell.dataset.level=day.level;cell.style.gridColumn=column;cell.style.gridRow=date.getUTCDay()+1;cell.title=day.date+' · '+(day.count??'Unknown')+' contributions';grid.append(cell);
+    if(date.getMonth()!==previousMonth){if(column-previousColumn>2){const month=document.createElement('span');month.textContent=date.toLocaleDateString('en',{month:'short',timeZone:'UTC'});month.style.gridColumn=column;months.append(month);previousColumn=column;}previousMonth=date.getMonth();}
+   }
+   const known=days.every(day=>Number.isInteger(day.count));
+   const total=known?days.reduce((sum,day)=>sum+day.count,0):null;
+   status.textContent=(total===null?'GitHub activity':total.toLocaleString()+' contributions')+(select.value?' in '+select.value:' in the last 12 months');
+   stat('contributions',total===null?'—':total.toLocaleString());stat('days',known?days.filter(day=>day.count>0).length:'—');
+   const legend=document.createElement('div');legend.className='calendar-legend';legend.innerHTML='Less <i></i><i></i><i></i><i></i><i></i> More';
+   const foot=document.createElement('div');foot.className='calendar-caption';
+   const summary=document.createElement('span');summary.textContent=status.textContent;foot.append(summary,legend);
+   plot.replaceChildren(months,grid,foot);
+   plot.hidden=false;
+   calendarScroll.scrollTo({left:calendarScroll.scrollWidth,behavior:'instant'});
+  }catch{if(current===generation)status.textContent='GitHub is temporarily unavailable. Use View on GitHub for current activity.';}
+ }
+ select.addEventListener('change',loadCalendar);loadCalendar();
+}
+
 const steps = document.querySelectorAll('.steps details');
 for (const [index, step] of steps.entries()) {
   step.open = index === 0;

@@ -32,6 +32,8 @@ try{
  report.checks.push('Mouse preview opening and animated dismissal');
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Preview Duet',exact:true}).focus();await page.keyboard.press('Enter');await page.keyboard.press('Escape');assert.equal(await page.locator('.project-preview:visible').count(),0);report.checks.push('Reduced motion preview dismissal');
  await page.getByRole('button',{name:'Web',exact:true}).click();assert.equal(await page.locator('.card:visible').count(),2);await page.getByRole('button',{name:'All',exact:true}).click();assert.equal(await page.locator('.card:visible').count(),4);report.checks.push('Project filters');
+ await page.locator('#calendar-year').selectOption('2025');await page.waitForFunction(()=>document.querySelector('[data-calendar-status]').textContent.includes('in 2025'));
+ await page.locator('#calendar-year').selectOption('');await page.waitForFunction(()=>document.querySelector('[data-calendar-status]').textContent.includes('last 12 months'));report.checks.push('Both contribution year selections');
  await page.waitForFunction(()=>document.querySelector('[data-stat="merged"]').textContent!=='—');report.oss=await page.locator('[data-stat="merged"]').textContent();
  assert.equal(await page.locator('[data-stat="followers"]').count(),0);assert.equal(await page.locator('.about-grid article').count(),2);
  assert.equal(await page.locator('.skills-grid li').first().evaluate(el=>getComputedStyle(el,'::before').content),'none');

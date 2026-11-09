@@ -1,3 +1,4 @@
+import {readCalendar} from '../tools/github-calendar.mjs';
 import {collectMerged} from '../tools/github-merged.mjs';
 import {handleContact} from './contact.mjs';
 import githubSnapshot from '../tools/github-snapshot.json';
@@ -16,14 +17,20 @@ async function github(path, env) {
 }
 
 async function githubResponse(url, env, context) {
+  const year = url.pathname === '/api/github-contributions' ? url.searchParams.get('year') || '' : '';
+  if (year && (!/^20\d{2}$/.test(year) || Number(year) < 2020 || Number(year) > new Date().getFullYear())) {
+    return Response.json({error: 'Invalid year'}, {status: 400});
+  }
   const snapshot = snapshots[url.pathname];
   if (snapshot && !env.GITHUB_TOKEN) return Response.json({...snapshot, snapshot: true});
   const key = new URL(url.pathname, url.origin);
+  if (year) key.searchParams.set('year', year);
   const cached = await caches.default.match(key.href);
   if (cached) return cached;
   try {
     let data;
     switch (url.pathname) {
+      case '/api/github-contributions': data = await readCalendar(year); break;
       case '/api/github-oss': data = await collectMerged(path => github(path, env)); break;
       case '/api/github-profile': data = {repos: (await github('users/chaitanya-bhardwaj', env)).public_repos}; break;
       default: return Response.json({error: 'Not found'}, {status: 404});
@@ -41,7 +48,7 @@ export default {
   fetch(request, env, context) {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact') return handleContact(request, env);
-    if (Object.hasOwn(snapshots, url.pathname) && request.method === 'GET') return githubResponse(url, env, context);
+    if (url.pathname.startsWith('/api/github-') && request.method === 'GET') return githubResponse(url, env, context);
     if (url.pathname.startsWith('/api/')) return Response.json({error: 'Not found'}, {status: 404});
     return env.ASSETS.fetch(request);
   }
