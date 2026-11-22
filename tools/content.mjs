@@ -7,8 +7,8 @@ export const projects = [
     visual: ['Antigravity · investigate', 'Codex · review evidence', 'JSON · save checkpoint'],
     links: [],
     notes: [
-      ['Why I built it', 'When an investigation moves between coding agents, the second agent needs the evidence and the current state. I built a coordinator that bounds the investigation and defines who gets to decide the next step.'],
-      ['The decision', 'Antigravity investigates a bounded task. Codex reviews what came back. I used predefined checks and atomic JSON checkpoints so a restart can resume the same project state. New checks have to be described up front, and the handoff depends on the evidence that was recorded.'],
+      ['Why I built it', 'A second agent needs to know what the first one tried. Duet gives Antigravity the investigation and passes its evidence to Codex for review.'],
+      ['Why save a checkpoint?', 'Duet writes an atomic JSON checkpoint at each handoff. If a run stops, the next session can pick up the recorded state. The tradeoff is that a reviewer can only use evidence the coordinator actually saved.'],
       ['What I verified', 'The README records two supervised CLI handoffs on Linux, offline tests, Pixi compiler smoke checks, and a datetime-fortran build and test with both compilers. Native Windows is still unverified.']
     ],
     steps: [['Investigate', 'Give Antigravity a bounded task and collect the evidence it returns.'], ['Review', 'Codex reads that evidence and decides whether to continue. Duet can run predefined checks.'], ['Checkpoint', 'Save progress atomically so the same command can resume the investigation.']]
@@ -21,20 +21,20 @@ export const projects = [
     detail: 'Allow about 20 seconds for the demo backend to start.',
     notes: [
       ['What I built', 'I built the location search, booking flow and moderation tools. Leaflet displays the map in React. Express and MongoDB handle the application data.'],
-      ['How listings get published', 'Users can submit treks they know. An admin reviews submissions before they appear publicly. The queue gives moderators a chance to check a listing before readers see it.'],
+      ['How listings get published', 'A trek submitted by a community member goes into a review queue. An admin checks it before it appears in public search.'],
       ['What you can try', 'The public demo opens to the search interface shown here. Try the filters and the Near Me control.']
     ],
-    steps: [['Find', 'Search by name or filter by location, difficulty and duration.'], ['Inspect', 'Look at the trek’s route and weather before starting a booking.'], ['Submit', 'Community listings enter the moderation queue before going public.']]
+    steps: [['Find', 'Search by name or filter by location, difficulty and duration.'], ['Inspect', 'Look at the trek’s route and weather before starting a booking.'], ['Book', 'Choose the trek and start its booking flow.']]
   },
   {
     id: 'setu', name: 'Setu', category: 'web', kind: 'Skill mapping & placement', stack: 'React · FastAPI · Groq',
-    summary: 'I built the PDF résumé import for Setu, a team project that matches student skills to job openings.',
-    image: ['setu-skills.webp', 1024, 600, 'Setu student skills screen with PDF upload, sample résumé and selected skills', 'Live demo · Student skills'],
-    links: [['https://setu-iic.vercel.app/', 'Open demo'], [setuSource, 'Team repository'], [setuSource + '/commit/cc4c9c8da5bd7d3255e12ddc219843afe4bef1a1', 'My résumé import commit']],
+    summary: 'I built the PDF resume import for Setu, a team project that matches student skills to job openings.',
+    image: ['setu-demo.png', 1920, 1200, 'Setu landing page with a student character jumping beside the project name', 'Setu landing page'],
+    links: [['https://setu-iic.vercel.app/', 'Open demo'], [setuSource, 'Team repository'], [setuSource + '/commit/cc4c9c8da5bd7d3255e12ddc219843afe4bef1a1', 'My resume import commit']],
     notes: [
-      ['What I built', 'Students originally selected skills one by one. I added a PDF import, from the FastAPI upload endpoint to the React review screen. Groq suggests skills and proficiency levels from the résumé text.'],
+      ['What I built', 'Students originally selected skills one by one. I added a PDF import, from the FastAPI upload endpoint to the React review screen. Groq suggests skills and proficiency levels from the resume text.'],
       ['Why review comes first', 'The server matches suggestions against Setu’s existing skill catalog, drops duplicates and keeps levels between 1 and 5. Students can adjust the suggested levels and apply the results to a draft before saving their profile.'],
-      ['Try the student demo', 'Choose Student on the sign-in screen, then open My skills. The demo includes a sample résumé. The skills screen loaded during review, but the hosted parser returned an error when I tried the sample.']
+      ['Try the student demo', 'Choose Student on the sign-in screen, then open My skills. The demo includes a sample resume. The skills screen loaded during review, but the hosted parser returned an error when I tried the sample.']
     ],
     steps: [['Upload', 'Choose a PDF with selectable text or use the bundled sample.'], ['Match', 'Extract skills with Groq and map the suggestions to entries in Setu’s catalog.'], ['Review', 'Adjust suggested levels and apply the results to a draft before saving.']]
   },
@@ -46,7 +46,7 @@ export const projects = [
     notes: [
       ['Packaging for Windows', 'I shipped Python, Playwright and Chromium in a ZIP with a desktop launcher. After extraction, the app can start without a separate Python or browser install.'],
       ['Recovering an interrupted run', 'Playwright reads saved progress from Oracle and skips completed sections. Slow pages get a limited number of retries. If Groq runs out of quota, the app keeps the browser open, verifies a replacement key and resumes from the pause.'],
-      ['What I checked', 'The Windows package passed its offline self-test, and the retry and recovery tests passed. The release still needs an end-to-end run on Windows with real Oracle courses.']
+      ['Release checks', 'The Windows package passed its offline self-test, and the retry and recovery tests passed. The release still needs an end-to-end run on Windows with real Oracle courses.']
     ],
     steps: [['Open', 'Launch the browser and open the enrolled courses.'], ['Read', 'Read Oracle’s progress indicators and skip completed sections.'], ['Resume', 'Pick up unfinished work and pause if the API quota is exhausted.']]
   }
