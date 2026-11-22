@@ -9,7 +9,8 @@
 .DS_Store
 Thumbs.db
 
-review/tooling/node_modules/
+# Local-only review captures, reports and tools
+/review/
 .impeccable/
 
 # Local contact quota database

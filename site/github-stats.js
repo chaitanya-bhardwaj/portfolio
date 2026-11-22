@@ -1,11 +1,9 @@
-import {collectMerged} from './github-merged.js';
-
 const list = document.querySelector('[data-oss-list]');
 const ossStatus = document.querySelector('.oss-status');
 const refreshAfter = 60 * 60 * 1000;
 
 async function github(path) {
-  const response = await fetch('https://api.github.com/' + path, {
+  const response = await fetch('/api/github-' + path, {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
     signal: AbortSignal.timeout(10000)
@@ -15,8 +13,8 @@ async function github(path) {
 }
 
 async function readProfile() {
-  const profile = await github('users/chaitanya-bhardwaj');
-  return {repos: profile.public_repos, updatedAt: new Date().toISOString()};
+  const profile = await github('profile');
+  return {repos: profile.repos, updatedAt: profile.updatedAt || new Date().toISOString()};
 }
 
 function setStat(name, value) {
@@ -75,7 +73,7 @@ function validOss(data) {
 
 function refreshCounts() {
   void refresh('profile', readProfile, data => Number.isInteger(data?.repos), showProfile);
-  void refresh('oss', () => collectMerged(github), validOss, showOss);
+  void refresh('oss', () => github('oss'), validOss, showOss);
 }
 
 refreshCounts();

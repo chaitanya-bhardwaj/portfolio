@@ -11,10 +11,11 @@ const host = process.env.PORTFOLIO_HOST || '127.0.0.1';
 const contact = await contactFromEnvironment(process.env, root);
 const mime = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
+  '.css': 'text/css; charset=utf-8', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp',
   '.bin': 'application/octet-stream', '.json': 'application/json'
 };
 
+const githubSnapshot=JSON.parse(await readFile(new URL('./github-snapshot.json',import.meta.url),'utf8'));
 const calendarCache = new Map();
 let profileCache;
 
@@ -53,7 +54,7 @@ createServer(async (request, response) => {
     }
     if (pathname === '/api/github-oss') {
       try { const data=await mergedContributions(); response.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});response.end(JSON.stringify(data)); }
-      catch {response.writeHead(502,{'Content-Type':mime['.json']});response.end(JSON.stringify({error:'Verified OSS contributions are temporarily unavailable.'}));}
+      catch {response.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});response.end(JSON.stringify({...githubSnapshot.oss,snapshot:true}));}
       return;
     }
     if (pathname === '/api/github-profile') {
@@ -63,7 +64,7 @@ createServer(async (request, response) => {
         }
         const data = await profileCache.promise;
         response.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});response.end(JSON.stringify(data));
-      } catch {response.writeHead(502);response.end('GitHub profile unavailable');}
+      } catch {response.writeHead(200,{'Content-Type':mime['.json'],'Cache-Control':'no-store'});response.end(JSON.stringify({...githubSnapshot.profile,snapshot:true}));}
       return;
     }
     const route = pathname === '/' ? '/index.html' : pathname;

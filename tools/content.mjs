@@ -29,8 +29,9 @@ export const projects = [
   {
     id: 'setu', name: 'Setu', category: 'web', kind: 'Skill mapping & placement', stack: 'React · FastAPI · Groq',
     summary: 'I built the PDF resume import for Setu, a team project that matches student skills to job openings.',
-    image: ['setu-demo.png', 1920, 1200, 'Setu landing page with a student character jumping beside the project name', 'Setu landing page'],
+    image: ['setu-demo.webp', 1920, 1200, 'Setu landing page with a student character jumping beside the project name', 'Setu landing page'],
     links: [['https://setu-iic.vercel.app/', 'Open demo'], [setuSource, 'Team repository'], [setuSource + '/commit/cc4c9c8da5bd7d3255e12ddc219843afe4bef1a1', 'My resume import commit']],
+    detail: 'During the last demo check, the skills page loaded but resume import returned an error.',
     notes: [
       ['What I built', 'Students originally selected skills one by one. I added a PDF import, from the FastAPI upload endpoint to the React review screen. Groq suggests skills and proficiency levels from the resume text.'],
       ['Why review comes first', 'The server matches suggestions against Setu’s existing skill catalog, drops duplicates and keeps levels between 1 and 5. Students can adjust the suggested levels and apply the results to a draft before saving their profile.'],

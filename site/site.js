@@ -21,11 +21,16 @@ if (calendar) {
  const plot=calendar.querySelector('.calendar-plot');
  const calendarScroll=calendar.querySelector('.calendar-scroll');
  const select=calendar.querySelector('select');
+ const hint=calendar.querySelector('.calendar-hint');
+ const updateHint=()=>{
+  if(hint)hint.hidden=plot.hidden||calendarScroll.scrollWidth<=calendarScroll.clientWidth;
+ };
+ new ResizeObserver(updateHint).observe(calendarScroll);
  const stat=(key,value)=>{document.querySelector(`[data-stat="${key}"]`).textContent=value;};
  let generation=0;
  async function loadCalendar(){
   const current=++generation;
-  plot.hidden=true; status.textContent='Loading from GitHub…';
+  plot.hidden=true; updateHint(); status.textContent='Loading from GitHub…';
   stat('contributions','—');stat('days','—');
   try{
    const response=await fetch('/api/github-contributions'+(select.value?'?year='+select.value:''),{signal:AbortSignal.timeout(12000)});
@@ -62,6 +67,7 @@ if (calendar) {
    plot.replaceChildren(months,grid,foot);
    plot.hidden=false;
    calendarScroll.scrollLeft = 0;
+   updateHint();
   }catch{if(current===generation)status.textContent='GitHub is temporarily unavailable. Use View on GitHub for current activity.';}
  }
  select.addEventListener('change',loadCalendar);loadCalendar();
@@ -113,7 +119,7 @@ for (const link of buttons) {
       setTimeout(() => URL.revokeObjectURL(url), 30000);
       status.textContent = '';
     } catch {
-      status.textContent = 'Could not download the resume. Please refresh and try again.';
+      status.textContent = 'Could not download the resume. Please try again.';
     } finally {
       link.removeAttribute('aria-busy');
     }
@@ -240,7 +246,7 @@ if (contactForm) {
       draft.hidden = true;
       manualDraft.hidden = true;
       draftText.value = '';
-      openDraft.removeAttribute('href');
+      openDraft.href = 'mailto:' + recipient;
       submit.disabled = false;
       submit.focus();
       status.textContent = 'Message sent. Thanks for reaching out.';
