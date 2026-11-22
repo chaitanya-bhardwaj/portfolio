@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <title>Chaitanya Bhardwaj</title>
-  <rect width="32" height="32" rx="7" fill="#20251f"/>
-  <path d="M13 9H9a4 4 0 0 0-4 4v6a4 4 0 0 0 4 4h4" fill="none" stroke="#ffe599" stroke-width="3.5"/>
-  <path d="M17 23V9h4a3.5 3.5 0 0 1 0 7h-4 5a3.5 3.5 0 0 1 0 7z" fill="none" stroke="#fff9e9" stroke-width="3"/>
-  <circle cx="28" cy="26" r="2.4" fill="#ff914d"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Chaitanya Bhardwaj — Folded C</title><rect x="2" y="2" width="60" height="60" rx="14" fill="#ff914d"/><path d="M49 13H24L13 24v16l11 11h25V39H28V25h21Z" fill="#151812"/><path d="M24 13v11H13Z" fill="#fff9e9"/></svg>

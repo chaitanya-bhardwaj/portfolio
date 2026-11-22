@@ -21,3 +21,6 @@ Thumbs.db
 .wrangler/
 .dev.vars
 .dev.vars.*
+
+# Archived live deployments for local reference
+/deployment-snapshots/

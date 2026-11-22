@@ -73,14 +73,6 @@ if (calendar) {
  select.addEventListener('change',loadCalendar);loadCalendar();
 }
 
-const steps = document.querySelectorAll('.steps details');
-for (const [index, step] of steps.entries()) {
-  step.open = index === 0;
-  step.querySelector('summary').addEventListener('click', () => {
-    if (!step.open) for (const other of steps) if (other !== step) other.open = false;
-  });
-}
-
 const starCounts = document.querySelectorAll('[data-stars]');
 if (starCounts.length) {
   fetch('https://api.github.com/repos/chaitanya-bhardwaj/oracle-bot', {signal: AbortSignal.timeout(6000)})
@@ -318,3 +310,165 @@ if (caseMenu) {
     }
   });
 }
+
+
+function hintUntilClicked(button) {
+  const observer = new IntersectionObserver(([entry]) => {
+    button.classList.toggle('hint-visible', entry.isIntersecting);
+  });
+  observer.observe(button);
+  button.addEventListener('click', () => {
+    observer.disconnect();
+    button.classList.remove('hint-visible');
+  }, { once:true });
+}
+
+const signatureDot = document.querySelector('.hero-egg');
+if (signatureDot) {
+  hintUntilClicked(signatureDot);
+  let intentTimer, finishTimer;
+  const cancelIntent = () => clearTimeout(intentTimer);
+  const stopSignature = () => signatureDot.classList.remove('is-playing');
+  function playSignature() {
+    cancelIntent();
+    if (signatureDot.classList.contains('is-playing')) return;
+    signatureDot.classList.add('is-playing');
+    const dot = signatureDot.getBoundingClientRect();
+    const note = signatureDot.querySelector('.hire-note');
+    const fitsBeside = dot.left + note.offsetWidth + 12 <= document.documentElement.clientWidth;
+    signatureDot.style.setProperty('--note-x', fitsBeside ? '0px' : (dot.width - note.offsetWidth) + 'px');
+    signatureDot.style.setProperty('--note-y', fitsBeside ? '-88%' : (signatureDot.closest('h1').getBoundingClientRect().top - dot.top - dot.height / 2 - note.offsetHeight - 3) + 'px');
+    signatureDot.classList.add('is-playing');
+    finishTimer = setTimeout(stopSignature, 2700);
+  }
+  signatureDot.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    cancelIntent();
+    intentTimer = setTimeout(playSignature, 1000);
+  });
+  signatureDot.addEventListener('pointerleave', cancelIntent);
+  signatureDot.addEventListener('pointercancel', cancelIntent);
+  signatureDot.addEventListener('click', playSignature);
+  window.addEventListener('pagehide', () => {
+    cancelIntent();
+    clearTimeout(finishTimer);
+    stopSignature();
+  });
+}
+
+const footerName = document.querySelector('.footer-name');
+if (footerName) {
+  const footer = footerName.closest('footer');
+  const template = footer.querySelector('#paper-aircraft');
+  const papers = ['#ff914d', '#e0d7f7', '#c9ddcf', '#ed9caf', '#fff0bf', '#c4dfea', '#d8efdf', '#fff9e9'];
+  let flightNumber = 0;
+  const backToTop = footer.querySelector('a[href="#top"]');
+
+  hintUntilClicked(footerName);
+
+  footerName.addEventListener('click', () => {
+    flightNumber += 1;
+    const boatCount = Math.floor(flightNumber / 3);
+    const planeCount = flightNumber - boatCount;
+    if (flightNumber % 3 === 0) {
+      const boat = footer.querySelector('#boat-template').content.firstElementChild.cloneNode(true);
+      const letters = footerName.firstChild;
+      const surname = letters.textContent.indexOf(' ') + 1;
+      const launch = document.createRange();
+      launch.setStart(letters, surname);
+      launch.setEnd(letters, letters.length);
+      const bounds = launch.getBoundingClientRect();
+      const origin = footer.getBoundingClientRect();
+      const x = bounds.left - origin.left + Math.random() * bounds.width - 24;
+      const travel = origin.width - x - 60;
+      boat.style.left = x + 'px';
+      boat.style.setProperty('--boat-travel', travel + 'px');
+      boat.style.color = papers[(boatCount - 1) % papers.length];
+      footer.append(boat);
+      boat.addEventListener('animationend', event => {
+        if (event.target === boat) boat.remove();
+      });
+      return;
+    }
+    const aircraft = template.content.cloneNode(true);
+    const plane = aircraft.querySelector('.paper-plane');
+    const trail = aircraft.querySelector('path');
+    const trailSvg = trail.ownerSVGElement;
+    const origin = footer.getBoundingClientRect();
+    const name = footerName.getBoundingClientRect();
+    const destination = backToTop.getBoundingClientRect();
+    const launchX = name.left - origin.left + Math.min(name.width * .18, 30);
+    const launchY = name.top - origin.top - 14;
+    plane.style.setProperty('--paper-color', papers[(planeCount - 1) % papers.length]);
+    const landingFraction = (flightNumber * .618034) % 1;
+    const gap = destination.left - name.right;
+    const across = gap < 110 ? launchX + 24 : name.right - origin.left + 6;
+    const farEdge = destination.left - origin.left - 44;
+    const landX = across + (farEdge - across) * landingFraction;
+    const landY = (gap < 110 ? name.top - origin.top - 28 : name.top - origin.top + 6)
+      - ((flightNumber * .414214) % 1) * 20;
+    const distance = landX - launchX;
+    const lift = Math.min(78, 34 + distance * .12) + ((flightNumber * .618034) % 1) * 86;
+    // Coordinates follow the centre of the sheet. The final tangent levels the nose.
+    const startX = launchX + 19;
+    const startY = launchY + 13;
+    const endX = landX + 19;
+    const endY = landY + 13;
+    const path = `M ${startX} ${startY} C ${startX + distance * .23} ${startY - lift}, ${startX + distance * .43} ${startY - lift}, ${startX + distance * .62} ${startY - lift * .54} S ${endX - distance * .10} ${endY}, ${endX} ${endY}`;
+    plane.style.offsetPath = `path('${path}')`;
+    footer.append(aircraft);
+    trail.setAttribute('d', path);
+    const trailAnimation = trail.animate([
+      { strokeDasharray:'0 1', strokeDashoffset:0, opacity:0 },
+      { strokeDasharray:'.10 .90', strokeDashoffset:'-.12', opacity:.6, offset:.22 },
+      { strokeDasharray:'.14 .86', strokeDashoffset:'-.54', opacity:.55, offset:.52 },
+      { strokeDasharray:'0 1', strokeDashoffset:-1, opacity:0 }
+    ], { duration:1850, easing:'linear' });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) trailAnimation.cancel();
+    plane.addEventListener('animationend', event => {
+      if (event.target !== plane) return;
+      trailSvg.remove();
+      plane.remove();
+    });
+  });
+}
+
+const contactStub = document.querySelector('.contact-stub');
+contactStub?.addEventListener('click', () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  contactStub.animate([
+    { transform:'none', opacity:1 },
+    { transform:'translate(6px, 7px) rotate(-7deg)', opacity:0, offset:.5 },
+    { transform:'none', opacity:0, offset:.65 },
+    { transform:'none', opacity:1 }
+  ], { duration:560, easing:'ease-out' });
+});
+
+document.querySelectorAll('.copy-email').forEach(button => {
+  button.hidden = false;
+  const status = button.nextElementSibling;
+  let reset;
+  button.addEventListener('click', async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(button.dataset.address);
+      button.classList.add('is-copied');
+      status.textContent = 'Email address copied.';
+    } catch {
+      const range = document.createRange();
+      const address = button.previousElementSibling || button.previousSibling;
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.classList.remove('is-copied');
+      button.title = 'Address selected. Copy manually.';
+      status.textContent = 'Select and copy the email address.';
+    }
+    reset = setTimeout(() => {
+      button.classList.remove('is-copied');
+      button.title = 'Copy email address';
+      status.textContent = '';
+    }, 2200);
+  });
+});
