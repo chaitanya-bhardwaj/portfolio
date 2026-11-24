@@ -409,23 +409,39 @@ main.shell > :is(.intro,#work,#skills,#open-source,#contact,#background)::before
   background-size: var(--section-repeat);
   background-position: var(--section-position, 0 0);
 }
+/* Let the next paper fade in over the previous one at each seam. */
+main.shell { --paper-blend:clamp(32px, 4.8vw, 76px); }
+main.shell > :is(.intro,#work,#open-source,#background,#skills)::before {
+  bottom:calc(var(--paper-blend) / -2);
+}
+main.shell > :is(.intro,#work,#open-source,#background,#skills,#contact)::before {
+  top:calc(var(--paper-blend) / -2);
+}
+main.shell > :is(.intro,#work,#open-source,#background,#skills,#contact)::before,
+main.shell > #contact::after {
+  /* Feather both inks through the same fine paper tooth at the join. */
+  mask-image: url("assets/paper-edge.png"),
+    linear-gradient(to bottom, transparent var(--paper-blend), black var(--paper-blend));
+  mask-size: 256px var(--paper-blend), 100% 100%;
+  mask-repeat: repeat-x, no-repeat;
+}
 #work {
-  --section-paper: #fff0bf;
+  --section-paper: #ffd9aa;
   --section-texture: url("assets/paper-grain.png");
   --section-repeat: 144px 144px;
 }
 #open-source {
-  --section-paper: #c9ddcf;
+  --section-paper: #d4dfc9;
   --section-texture: repeating-linear-gradient(135deg, transparent 0 12px, #56816a26 12px 13px);
   --section-repeat: auto;
 }
 #background {
-  --section-paper: #ed9caf;
+  --section-paper: #efc1ca;
   --section-texture: radial-gradient(circle, #fff5e7b3 .85px, transparent 1.15px), radial-gradient(circle, #81384c38 .6px, transparent 1px);
   --section-repeat: 7px 7px, 11px 11px;
 }
 #skills {
-  --section-paper: #e0d7f7;
+  --section-paper: #e6dbef;
   --section-texture:
     radial-gradient(ellipse 1.2px 4px at 13px 18px, #63438238 90%, transparent 100%),
     radial-gradient(ellipse 4px 1.1px at 67px 26px, #fff9e6a6 90%, transparent 100%),
@@ -434,7 +450,7 @@ main.shell > :is(.intro,#work,#skills,#open-source,#contact,#background)::before
   --section-repeat: 103px 89px;
 }
 #contact {
-  --section-paper: #d8efdf;
+  --section-paper: #d4eae3;
   --section-texture: repeating-linear-gradient(0deg, #49725814 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, #ffffff70 0 1px, transparent 1px 5px);
   --section-repeat: auto;
 }
@@ -448,7 +464,7 @@ main.shell > .intro {
     linear-gradient(45deg, var(--fold-ink, #68813b1f) 25%, transparent 25%);
   --section-repeat: 32px 32px;
   --section-position: -16px 0, -16px 0, 0 0, 0 0;
-  background: var(--section-paper); overflow: visible; border: 0; border-radius: 0; padding: 0;
+  background: transparent; overflow: visible; border: 0; border-radius: 0; padding: 0;
 }
 .intro .hero-main { background: transparent; border: 0; box-shadow: none; padding-inline: 0; }
 .intro .hero-main :is(h1,.hero-role,.label) { color:var(--ink); }
@@ -462,12 +478,12 @@ main.shell > .intro {
 
 .mast { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; }
 .mast nav { justify-self:center; margin:0; }
-.mast nav a { --nav-fill:#ffe599; transition:none; }
+.mast nav a { --nav-fill:#ffd9aa; transition:none; }
 .mast nav a[href$="#top"] { --nav-fill:#ff914d; }
-.mast nav a[href$="#open-source"] { --nav-fill:#c9ddcf; }
-.mast nav a[href$="#contact"] { --nav-fill:#d8efdf; }
-.mast nav a[href$="#background"] { --nav-fill:#ed9caf; }
-.mast nav a[href$="#skills"] { --nav-fill:#e0d7f7; }
+.mast nav a[href$="#open-source"] { --nav-fill:#d4dfc9; }
+.mast nav a[href$="#contact"] { --nav-fill:#d4eae3; }
+.mast nav a[href$="#background"] { --nav-fill:#efc1ca; }
+.mast nav a[href$="#skills"] { --nav-fill:#e6dbef; }
 .mast nav a[aria-current=location] { background:var(--nav-fill); color:#191c1b; border-color:#2e4b57; box-shadow:2px 3px 0 #486b7766; }
 html { scroll-behavior:auto; }
 @media (min-width:801px) and (max-width:1050px) {
@@ -484,6 +500,17 @@ html { scroll-behavior:auto; }
 }
 #contact { margin-bottom:0; }
 .footer.shell { width:100%; margin:0; padding:clamp(16px,2vw,28px) max(calc((100% - 1340px)/2),3vw); background:#fff9e9; color:#20251f; border-top:1px solid #b0b6a2; }
+/* Bring the mint linen back to cream paper before the footer signature. */
+main.shell > #contact::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: auto calc(50% - 50vw) 0;
+  height: var(--paper-blend);
+  background: #fff9e9 var(--cream-grain) repeat 0 bottom / 160px 160px;
+}
+main:has(> #contact) + .footer.shell { border-top: 0; }
 .footer span { font-size:clamp(1rem,2vw,1.75rem); font-weight:700; }
 .footer a { color:#354e3c; padding:10px 0; }
 
@@ -931,3 +958,25 @@ p { text-wrap:pretty; }
 }
 
 .hero-egg:not(.is-playing) .hire-note { display:none; }
+
+/* Keep the identity rows aligned while contact actions occupy the lower edge. */
+.contact-cards article,
+.contact-cards article:has(.contact-stub) {
+  grid-template-rows:28px 44px minmax(88px,auto);
+  row-gap:8px; align-content:center; padding:24px 16px 64px;
+  min-height:220px;
+}
+.contact-cards article > .icon { align-self:center; }
+.contact-cards article h3 { margin:0; }
+.contact-cards article p { align-self:start; }
+.contact-cards .copy-email {
+  position:relative; bottom:auto; left:auto; margin:0 auto;
+  display:flex; align-items:center; justify-content:center;
+}
+.contact-bottom > p { margin:0; }
+@media(max-width:800px) {
+  .contact-bottom { display:flex; flex-direction:column; align-items:center; gap:20px; padding-top:24px; }
+  .contact-bottom > p { max-width:36ch; text-align:center; text-wrap:balance; }
+  .contact-bottom .coding-profiles { width:100%; display:block; }
+  .contact-bottom .coding-profiles .links { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+}
